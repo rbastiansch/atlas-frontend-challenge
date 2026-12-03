@@ -6,5 +6,5 @@ import App from '~/app.vue'
 it('can also render an app', async () => {
     await renderSuspended(App)
   
-  expect(screen.getByText('Build check')).toBeDefined()
+  expect(screen.getByText('fails')).toBeDefined()
 })
