@@ -1,0 +1,14 @@
+.git
+node_modules
+.nuxt
+.output
+.data
+.nitro
+.cache
+dist
+coverage
+.yarn
+.env
+.env.*
+*.log
+.DS_Store
