@@ -1,3 +1,4 @@
+import { is } from 'ramda'
 import type { LocationQuery } from 'vue-router'
 
 export const catalogQueryKeys = ['q', 'sort'] as const
@@ -7,7 +8,8 @@ export function getCatalogQuery(query: LocationQuery) {
 
   for (const key of catalogQueryKeys) {
     const value = query[key]
-    if (typeof value === 'string' && value.trim()) {
+    const isNonBlankQueryValue = is(String, value) && Boolean(value.trim())
+    if (isNonBlankQueryValue) {
       result[key] = value
     }
   }

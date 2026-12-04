@@ -11,7 +11,8 @@ export function usePassedProps<T extends object>(source: MaybeRefOrGetter<T>) {
     const passed: Partial<T> = {}
 
     for (const key in props) {
-      if (bindings.has(key) && props[key] !== undefined) {
+      const isForwardableProp = bindings.has(key) && props[key] !== undefined
+      if (isForwardableProp) {
         passed[key] = props[key]
       }
     }

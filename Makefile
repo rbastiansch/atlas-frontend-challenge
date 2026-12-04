@@ -1,7 +1,7 @@
 COMPOSE ?= docker compose
 RUN = $(COMPOSE) run --rm --pull never app
 
-.PHONY: init up down logs db-up db-migrate db-seed test lint typecheck build check-image
+.PHONY: init up down logs db-up db-push db-seed test lint typecheck build check-image
 
 init:
 	$(COMPOSE) build app
@@ -18,10 +18,10 @@ logs:
 db-up:
 	$(COMPOSE) up -d --wait db
 
-db-migrate: check-image db-up
-	$(RUN) yarn db:migrate
+db-push: check-image db-up
+	$(RUN) yarn db:push
 
-db-seed: db-migrate
+db-seed: db-push
 	$(RUN) yarn db:seed
 
 test: check-image

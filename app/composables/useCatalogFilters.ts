@@ -2,14 +2,12 @@ import { computed, onScopeDispose, ref, watch } from 'vue'
 import { onBeforeRouteLeave } from 'vue-router'
 import { getCatalogQuery } from '~/utils/catalog-query'
 import type { catalogQueryKeys } from '~/utils/catalog-query'
-
-type CatalogSort = '' | 'price-asc' | 'price-desc'
+import { catalogSortValues } from '#shared/catalog-sort'
+import type { CatalogSort } from '#shared/types/employee'
 
 function normalizeRouteState(query: ReturnType<typeof useRoute>['query']) {
   const parsed = getCatalogQuery(query)
-  const sort: CatalogSort = parsed.sort === 'price-asc' || parsed.sort === 'price-desc'
-    ? parsed.sort
-    : ''
+  const sort = catalogSortValues.find(value => value === parsed.sort) ?? ''
 
   return { q: parsed.q ?? '', sort }
 }
@@ -69,7 +67,8 @@ export function useCatalogFilters() {
       pendingReplace = pendingReplace
         .catch(() => undefined)
         .then(async () => {
-          if (isDisposed || currentRevision !== revision || route.path !== '/') return
+          const canUpdateCatalogUrl = !isDisposed && currentRevision === revision && route.path === '/'
+          if (!canUpdateCatalogUrl) return
 
           const nextState = {
             q: search.value.trim(),

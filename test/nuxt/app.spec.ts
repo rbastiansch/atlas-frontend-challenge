@@ -1,18 +1,47 @@
 import { describe, expect, it } from 'vitest'
-import { renderSuspended } from '@nuxt/test-utils/runtime'
+import { registerEndpoint, renderSuspended } from '@nuxt/test-utils/runtime'
 import { screen } from '@testing-library/vue'
 import App from '~/app.vue'
+import type { Employee } from '#shared/types/employee'
 
-describe('worker catalog routes', () => {
-  it('shows the first batch of workers on the home page', async () => {
-    await renderSuspended(App, { route: '/' })
+function createEmployees(count: number): Employee[] {
+  return Array.from({ length: count }, (_, index) => ({
+    id: String(index + 1),
+    name: `Profissional ${index + 1}`,
+    profession: 'Eletricista',
+    initials: 'PR',
+    profile_img: '',
+    price: 120,
+    description: 'Atendimento profissional.',
+    services: ['Instalação'],
+  }))
+}
 
-    expect(screen.getByRole('link', { name: 'HireLocal' })).toBeDefined()
-    expect(screen.getAllByRole('article')).toHaveLength(12)
+describe('employee catalog routes', () => {
+  it('shows the first batch of employees on the home page', async () => {
+    const items = createEmployees(12)
+    const unregister = registerEndpoint('/api/employees', () => ({
+      items,
+      total: 37,
+      nextOffset: 12,
+    }))
+
+    try {
+      await renderSuspended(App, { route: '/' })
+
+      expect(screen.getByRole('link', { name: 'HireLocal' })).toBeDefined()
+      expect(screen.getAllByRole('article')).toHaveLength(12)
+      expect(screen.getByText('37 profissionais encontrados')).toBeDefined()
+      expect(screen.getByRole('heading', { name: 'Profissional 1' })).toBeDefined()
+      expect(screen.getByRole('heading', { name: 'Profissional 12' })).toBeDefined()
+    }
+    finally {
+      unregister()
+    }
   })
 
-  it('opens a worker profile and keeps catalog query parameters in the return link', async () => {
-    await renderSuspended(App, { route: '/worker/1?q=eletricista&sort=price-desc' })
+  it('opens an employee profile and keeps catalog query parameters in the return link', async () => {
+    await renderSuspended(App, { route: '/employee/1?q=eletricista&sort=price-desc' })
 
     expect(screen.getByText('Ana Ribeiro')).toBeDefined()
     expect(screen.getByRole('link', { name: /voltar para os resultados/i }).getAttribute('href'))

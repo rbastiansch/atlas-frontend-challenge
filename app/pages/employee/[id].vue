@@ -9,21 +9,21 @@
       variant="link"
       class="mt-4 gap-2 px-0"
     >
-      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="worker-page__back-icon">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="employee-page__back-icon">
         <path stroke-linecap="round" stroke-linejoin="round" d="m15 18-6-6 6-6M9 12h12" />
       </svg>
       Voltar para os resultados
     </CommonButton>
 
-    <WorkerProfile
-      :worker="worker"
+    <EmployeeProfile
+      :employee="employee"
       class="mt-6"
     />
   </main>
 </template>
 
 <script setup lang="ts">
-import { workers } from '~/data/workers'
+import { employees } from '~/data/employees'
 import { getCatalogQuery } from '~/utils/catalog-query'
 
 definePageMeta({
@@ -31,9 +31,9 @@ definePageMeta({
 })
 
 const route = useRoute()
-const worker = workers.find(candidate => candidate.id === String(route.params.id))
+const employee = employees.find(candidate => candidate.id === String(route.params.id))
 
-if (!worker) {
+if (!employee) {
   throw createError({
     statusCode: 404,
     statusMessage: 'Profissional não encontrado',
@@ -48,7 +48,7 @@ const returnToResults = computed(() => ({
 </script>
 
 <style scoped>
-.worker-page__back-icon {
+.employee-page__back-icon {
   width: 20px;
   height: 20px;
 }

@@ -18,7 +18,7 @@ Nuxt UI is the component library for HireLocal. Start with its official `llms.tx
   ```
 
 - When a wrapper adds behavior, consume its own props and forward the remaining attributes and listeners to the Nuxt UI component. Preserve the relevant slots and their slot props. [`Price.vue`](../app/components/common/Price.vue) adds BRL formatting and the per-visit label around `UBadge`.
-- Keep feature composition in the feature folder and page layout in the page. The catalog owns its filter labels and grid, while the worker card owns its avatar, name, profession, price, and profile link. [Catalog page](../app/pages/index.vue) · [Worker card](../app/components/catalog/CatalogWorkerCard.vue)
+- Keep page layout in the page and feature components in their feature folder. Catalog filters own the controls and labels. Catalog results own the count, grid, loading, empty and retry states. The employee card owns the avatar, name, profession, price and profile link. [Catalog page](../app/pages/index.vue) · [Catalog results](../app/components/catalog/CatalogResults.vue) · [Employee card](../app/components/catalog/CatalogEmployeeCard.vue)
 
 ## Theme
 

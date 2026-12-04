@@ -1,23 +1,27 @@
-import { Pool } from 'pg'
+import { drizzle } from 'drizzle-orm/node-postgres'
+import * as schema from '../../database/schema.ts'
 
-let pool: Pool | undefined
+let database: ReturnType<typeof drizzle<typeof schema>> | undefined
 
-export function getPool(): Pool {
-  if (!pool) {
+export function getDatabase() {
+  if (!database) {
     const connectionString = process.env.DATABASE_URL
 
     if (!connectionString) {
       throw new Error('DATABASE_URL must be set to connect to PostgreSQL.')
     }
 
-    pool = new Pool({
-      connectionString,
-      connectionTimeoutMillis: 5_000,
+    database = drizzle({
+      schema,
+      connection: {
+        connectionString,
+        connectionTimeoutMillis: 5_000,
+      },
     })
-    pool.on('error', () => {
+    database.$client.on('error', () => {
       console.error('Unexpected error from an idle PostgreSQL client.')
     })
   }
 
-  return pool
+  return database
 }
