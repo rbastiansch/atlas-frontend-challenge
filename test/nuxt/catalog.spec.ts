@@ -10,7 +10,6 @@ function createEmployees(offset: number, count: number): Employee[] {
     id: String(offset + index + 1),
     name: `Profissional ${offset + index + 1}`,
     profession: 'Eletricista',
-    initials: 'PR',
     profile_img: '',
     price: 120,
     description: 'Atendimento profissional.',
@@ -19,7 +18,7 @@ function createEmployees(offset: number, count: number): Employee[] {
 }
 
 it('shows the empty state when the API returns no employees', async () => {
-  clearNuxtData('catalog-initial-page::')
+  clearNuxtData(key => key.startsWith('catalog-initial-page:'))
   const unregister = registerEndpoint('/api/employees', () => ({
     items: [],
     total: 0,
@@ -39,16 +38,13 @@ it('shows the empty state when the API returns no employees', async () => {
 })
 
 it('keeps the first page after a failed next-page request and retries it', async () => {
-  clearNuxtData('catalog-initial-page::')
+  clearNuxtData(key => key.startsWith('catalog-initial-page:'))
   let requestCount = 0
   let triggerIntersection: (() => void) | undefined
   let observedTarget: Element | undefined
   vi.stubGlobal('IntersectionObserver', class {
-    constructor(callback: IntersectionObserverCallback) {
-      triggerIntersection = () => callback(
-        [{ isIntersecting: true } as IntersectionObserverEntry],
-        {} as IntersectionObserver,
-      )
+    constructor(callback: (entries: Pick<IntersectionObserverEntry, 'isIntersecting'>[]) => void) {
+      triggerIntersection = () => callback([{ isIntersecting: true }])
     }
 
     observe(target: Element) {
@@ -92,7 +88,7 @@ it('keeps the first page after a failed next-page request and retries it', async
 })
 
 it('trims search input, keeps current results while loading, and replaces them with the filtered response', async () => {
-  clearNuxtData('catalog-initial-page::')
+  clearNuxtData(key => key.startsWith('catalog-initial-page:'))
   let requestCount = 0
   const requests: URL[] = []
   let resolveSearch: ((result: EmployeePage) => void) | undefined

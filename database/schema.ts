@@ -5,7 +5,6 @@ export const employees = pgTable('employees', {
   id: text('id').primaryKey(),
   name: text('name').notNull(),
   profession: text('profession').notNull(),
-  initials: text('initials').notNull(),
   profile_img: text('profile_img').notNull(),
   price: numeric('price', { precision: 10, scale: 2, mode: 'number' }).notNull(),
   description: text('description').notNull(),

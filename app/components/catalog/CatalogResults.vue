@@ -63,6 +63,7 @@
 </template>
 
 <script setup lang="ts">
+import type { CatalogQuery, CatalogSentinelTarget } from '~/types/catalog'
 import { computed } from 'vue'
 import type { Employee } from '#shared/types/employee'
 
@@ -73,8 +74,8 @@ const props = defineProps<{
   isLoadingNext: boolean
   firstPageError: boolean
   paginationError: boolean
-  detailQuery: Record<string, string>
-  setSentinel: (element: unknown) => void
+  detailQuery: CatalogQuery
+  setSentinel: (element: CatalogSentinelTarget) => void
   retryFirstPage: () => void
   retryNextPage: () => void
 }>()

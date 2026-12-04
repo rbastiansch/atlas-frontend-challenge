@@ -4,7 +4,7 @@
     class="catalog-employee-card flex flex-col items-center !px-5 !pb-5 !pt-12 text-center border-b-primary sm:!pt-14"
     :aria-labelledby="`employee-${employee.id}-name`"
   >
-    <CommonAvatar aria-hidden="true" :text="employee.initials" size="3xl" class="catalog-employee-card__avatar" />
+    <CommonAvatar aria-hidden="true" :text="getInitials(employee.name)" size="3xl" class="catalog-employee-card__avatar" />
 
     <div class="mt-5">
       <h2
@@ -37,11 +37,13 @@
 </template>
 
 <script setup lang="ts">
+import type { CatalogQuery } from '~/types/catalog'
+import { getInitials } from '~/utils/string'
 import type { Employee } from '#shared/types/employee'
 
 const props = defineProps<{
   employee: Employee
-  query: Record<string, string>
+  query: CatalogQuery
 }>()
 
 const profileTo = computed(() => ({

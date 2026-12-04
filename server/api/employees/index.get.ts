@@ -10,6 +10,6 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, statusMessage: 'Invalid query parameters' })
   }
 
-  const { q, sort, offset } = query.data
-  return employeePageSchema.parse(await getEmployeesPage(q, sort, offset))
+  const { q, sort, offset, minPrice, maxPrice } = query.data
+  return employeePageSchema.parse(await getEmployeesPage(q, sort, offset, minPrice, maxPrice))
 })

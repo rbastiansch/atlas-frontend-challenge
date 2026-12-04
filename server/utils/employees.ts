@@ -1,4 +1,5 @@
-import { asc, count, desc, eq, or, sql } from 'drizzle-orm'
+import { and, asc, count, desc, eq, gte, lte, or, sql } from 'drizzle-orm'
+import { isNil } from 'ramda'
 import { employees } from '../../database/schema'
 import { getDatabase } from './database'
 
@@ -8,7 +9,6 @@ const employeeProjection = {
   id: employees.id,
   name: employees.name,
   profession: employees.profession,
-  initials: employees.initials,
   profile_img: employees.profile_img,
   price: employees.price,
   description: employees.description,
@@ -36,9 +36,13 @@ function employeeOrder(sort: string) {
   return [asc(employees.catalogOrder), idOrder] as const
 }
 
-export async function getEmployeesPage(query: string, sort: string, offset: number) {
+export async function getEmployeesPage(query: string, sort: string, offset: number, minPrice?: number, maxPrice?: number) {
   const db = getDatabase()
-  const condition = searchCondition(query)
+  const condition = and(
+    searchCondition(query),
+    isNil(minPrice) ? undefined : gte(employees.price, minPrice),
+    isNil(maxPrice) ? undefined : lte(employees.price, maxPrice),
+  )
 
   return db.transaction(async (tx) => {
     const [totalRow] = await tx

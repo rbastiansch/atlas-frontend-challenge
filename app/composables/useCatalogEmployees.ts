@@ -1,9 +1,10 @@
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import type { Ref } from 'vue'
+import type { CatalogFilterRefs, CatalogSentinelTarget } from '~/types/catalog'
 import { fetchEmployees } from '~/services/employees'
-import type { CatalogSort, Employee } from '#shared/types/employee'
+import { isValidCatalogPriceRange } from '#shared/catalog-price'
+import type { Employee } from '#shared/types/employee'
 
-export async function useCatalogEmployees(search: Ref<string>, sort: Ref<CatalogSort>) {
+export async function useCatalogEmployees({ search, sort, minPrice, maxPrice }: CatalogFilterRefs) {
   const employees = ref<Employee[]>([])
   const total = ref<number | null>(null)
   const nextOffset = ref<number | null>(null)
@@ -12,7 +13,7 @@ export async function useCatalogEmployees(search: Ref<string>, sort: Ref<Catalog
   const firstPageError = ref(false)
   const paginationError = ref(false)
   const sentinel = ref<HTMLElement | null>(null)
-  function setSentinel(element: unknown) {
+  function setSentinel(element: CatalogSentinelTarget) {
     const isSentinelElement = typeof HTMLElement !== 'undefined' && element instanceof HTMLElement
     sentinel.value = isSentinelElement ? element : null
   }
@@ -25,7 +26,7 @@ export async function useCatalogEmployees(search: Ref<string>, sort: Ref<Catalog
     firstPageError.value = false
 
     try {
-      const result = await fetchEmployees(search.value, sort.value, 0)
+      const result = await fetchEmployees(search.value, sort.value, 0, minPrice.value, maxPrice.value)
 
       if (version !== requestVersion) return
 
@@ -59,7 +60,7 @@ export async function useCatalogEmployees(search: Ref<string>, sort: Ref<Catalog
     paginationError.value = false
 
     try {
-      const result = await fetchEmployees(search.value, sort.value, offset)
+      const result = await fetchEmployees(search.value, sort.value, offset, minPrice.value, maxPrice.value)
 
       const isCurrentPageRequest = version === requestVersion && nextOffset.value === offset
       if (!isCurrentPageRequest) return
@@ -77,14 +78,15 @@ export async function useCatalogEmployees(search: Ref<string>, sort: Ref<Catalog
   }
 
   watch(
-    [search, sort],
+    [search, sort, minPrice, maxPrice],
     () => {
       const version = ++requestVersion
       nextOffset.value = null
       firstPageError.value = false
       paginationError.value = false
       isLoadingNext.value = false
-      void fetchFirstPage(version)
+      isLoading.value = false
+      if (isValidCatalogPriceRange(minPrice.value, maxPrice.value)) void fetchFirstPage(version)
     },
   )
 
@@ -129,8 +131,8 @@ export async function useCatalogEmployees(search: Ref<string>, sort: Ref<Catalog
   })
 
   const { data: initialPage, error: initialFetchError } = await useAsyncData(
-    `catalog-initial-page:${search.value.trim()}:${sort.value}`,
-    () => fetchEmployees(search.value, sort.value, 0),
+    `catalog-initial-page:${JSON.stringify([search.value.trim(), sort.value, minPrice.value, maxPrice.value])}`,
+    () => fetchEmployees(search.value, sort.value, 0, minPrice.value, maxPrice.value),
   )
 
   if (requestVersion === 0) {

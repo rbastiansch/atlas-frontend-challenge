@@ -7,7 +7,7 @@
       <div class="flex flex-1 flex-col items-center justify-center text-center">
         <CommonAvatar
           aria-hidden="true"
-          :text="employee.initials"
+          :text="getInitials(employee.name)"
           size="3xl"
           class="employee-profile__avatar"
         />
@@ -63,6 +63,7 @@
 </template>
 
 <script setup lang="ts">
+import { getInitials } from '~/utils/string'
 import type { Employee } from '#shared/types/employee'
 
 defineProps<{

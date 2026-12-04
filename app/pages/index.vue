@@ -8,6 +8,9 @@
         <CatalogFilters
           v-model:search="search"
           v-model:sort="sort"
+          v-model:min-price="minPrice"
+          v-model:max-price="maxPrice"
+          :is-price-range-valid="isPriceRangeValid"
           :is-active="isActive"
           @clear="clear"
         />
@@ -32,8 +35,7 @@
 <script setup lang="ts">
 import { useCatalogFilters } from '~/composables/useCatalogFilters'
 import { useCatalogEmployees } from '~/composables/useCatalogEmployees'
-
-const { search, sort, isActive, detailQuery, clear } = useCatalogFilters()
+const { search, sort, minPrice, maxPrice, isPriceRangeValid, isActive, detailQuery, clear } = useCatalogFilters()
 const {
   employees,
   total,
@@ -44,7 +46,7 @@ const {
   setSentinel,
   retryFirstPage,
   retryNextPage,
-} = await useCatalogEmployees(search, sort)
+} = await useCatalogEmployees({ search, sort, minPrice, maxPrice })
 </script>
 
 <style scoped>

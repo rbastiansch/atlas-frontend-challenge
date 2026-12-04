@@ -16,6 +16,7 @@
     </CommonButton>
 
     <EmployeeProfile
+      v-if="employee"
       :employee="employee"
       class="mt-6"
     />
@@ -23,7 +24,7 @@
 </template>
 
 <script setup lang="ts">
-import { employees } from '~/data/employees'
+import { fetchEmployee } from '~/services/employees'
 import { getCatalogQuery } from '~/utils/catalog-query'
 
 definePageMeta({
@@ -31,12 +32,17 @@ definePageMeta({
 })
 
 const route = useRoute()
-const employee = employees.find(candidate => candidate.id === String(route.params.id))
+const id = String(route.params.id)
+const { data: employee, error } = await useAsyncData(
+  `employee:${id}`,
+  () => fetchEmployee(id),
+)
 
-if (!employee) {
+if (!employee.value) {
+  const isNotFound = error.value?.statusCode === 404
   throw createError({
-    statusCode: 404,
-    statusMessage: 'Profissional não encontrado',
+    statusCode: isNotFound ? 404 : 503,
+    statusMessage: isNotFound ? 'Profissional não encontrado' : 'Não foi possível carregar o perfil',
     fatal: true,
   })
 }

@@ -12,7 +12,7 @@
     "postinstall": "nuxt prepare",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "typecheck": "nuxt typecheck",
+    "typecheck": "nuxt typecheck && tsc --noEmit -p tsconfig.tools.json",
     "test": "vitest",
     "test:server": "vitest run --config vitest.server.config.ts"
   },

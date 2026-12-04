@@ -1,7 +1,8 @@
 import { drizzle } from 'drizzle-orm/node-postgres'
 import * as schema from '../../database/schema.ts'
+import type { CatalogDatabase } from '../types/database'
 
-let database: ReturnType<typeof drizzle<typeof schema>> | undefined
+let database: CatalogDatabase | undefined
 
 export function getDatabase() {
   if (!database) {

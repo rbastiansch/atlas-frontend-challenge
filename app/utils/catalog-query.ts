@@ -1,17 +1,24 @@
 import { is } from 'ramda'
 import type { LocationQuery } from 'vue-router'
+import type { CatalogQuery } from '~/types/catalog'
+import { isValidCatalogPriceRange, parseCatalogPrice } from '#shared/catalog-price'
 
-export const catalogQueryKeys = ['q', 'sort'] as const
+export function getCatalogQuery(query: LocationQuery): CatalogQuery {
+  const result: CatalogQuery = {}
 
-export function getCatalogQuery(query: LocationQuery) {
-  const result: Partial<Record<typeof catalogQueryKeys[number], string>> = {}
-
-  for (const key of catalogQueryKeys) {
+  for (const key of ['q', 'sort'] as const) {
     const value = query[key]
     const isNonBlankQueryValue = is(String, value) && Boolean(value.trim())
     if (isNonBlankQueryValue) {
       result[key] = value
     }
+  }
+
+  const minPrice = parseCatalogPrice(is(String, query.minPrice) ? query.minPrice : undefined)
+  const maxPrice = parseCatalogPrice(is(String, query.maxPrice) ? query.maxPrice : undefined)
+  if (isValidCatalogPriceRange(minPrice, maxPrice)) {
+    if (minPrice !== undefined) result.minPrice = String(minPrice)
+    if (maxPrice !== undefined) result.maxPrice = String(maxPrice)
   }
 
   return result

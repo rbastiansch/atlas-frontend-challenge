@@ -9,7 +9,6 @@ function createEmployees(count: number): Employee[] {
     id: String(index + 1),
     name: `Profissional ${index + 1}`,
     profession: 'Eletricista',
-    initials: 'PR',
     profile_img: '',
     price: 120,
     description: 'Atendimento profissional.',
@@ -41,10 +40,23 @@ describe('employee catalog routes', () => {
   })
 
   it('opens an employee profile and keeps catalog query parameters in the return link', async () => {
-    await renderSuspended(App, { route: '/employee/1?q=eletricista&sort=price-desc' })
+    const [employee] = createEmployees(1)
+    const unregister = registerEndpoint('/api/employees/501', () => ({
+      ...employee,
+      id: '501',
+      name: 'Álvaro Lima Santos',
+    }))
 
-    expect(screen.getByText('Ana Ribeiro')).toBeDefined()
-    expect(screen.getByRole('link', { name: /voltar para os resultados/i }).getAttribute('href'))
-      .toBe('/?q=eletricista&sort=price-desc')
+    try {
+      await renderSuspended(App, { route: '/employee/501?q=eletricista&sort=price-desc&minPrice=100&maxPrice=180' })
+
+      expect(screen.getByText('Álvaro Lima Santos')).toBeDefined()
+      expect(screen.getByText('ÁL')).toBeDefined()
+      expect(screen.getByRole('link', { name: /voltar para os resultados/i }).getAttribute('href'))
+        .toBe('/?q=eletricista&sort=price-desc&minPrice=100&maxPrice=180')
+    }
+    finally {
+      unregister()
+    }
   })
 })

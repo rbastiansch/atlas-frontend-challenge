@@ -1,11 +1,12 @@
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { setup, url } from '@nuxt/test-utils/e2e'
+import { z } from 'zod'
 import { employees } from '../../app/data/employees'
+import { employeePageSchema, employeeSchema } from '../../shared/schemas/employee'
+import type { Employee } from '../../shared/types/employee'
 
-import type { Employee, EmployeePage } from '../../shared/types/employee'
-
-async function getJson(path: string) {
+async function getResponse(path: string) {
   const response = await fetch(url(path), {
     headers: { accept: 'application/json' },
   })
@@ -13,10 +14,17 @@ async function getJson(path: string) {
 
   expect(contentType).toContain('application/json')
 
-  return {
-    response,
-    body: await response.json() as unknown,
-  }
+  return response
+}
+
+async function getJson<S extends z.ZodType>(path: string, schema: S) {
+  const response = await getResponse(path)
+  const body = z.parse(schema, await response.json())
+  return { response, body }
+}
+
+function getEmployeePage(path: string) {
+  return getJson(path, employeePageSchema)
 }
 
 function employeeIds(items: Employee[]) {
@@ -39,10 +47,10 @@ describe('employees HTTP API', async () => {
   })
 
   it('returns the first two default pages with exact fixture IDs and no overlap', async () => {
-    const first = await getJson('/api/employees')
-    const second = await getJson('/api/employees?offset=12')
-    const firstPage = first.body as EmployeePage
-    const secondPage = second.body as EmployeePage
+    const first = await getEmployeePage('/api/employees')
+    const second = await getEmployeePage('/api/employees?offset=12')
+    const firstPage = first.body
+    const secondPage = second.body
 
     expect(first.response.status).toBe(200)
     expect(firstPage.items).toHaveLength(12)
@@ -61,8 +69,8 @@ describe('employees HTTP API', async () => {
   })
 
   it('searches names and professions without case or accent sensitivity', async () => {
-    const nameResult = await getJson('/api/employees?q=fABio')
-    const professionResult = await getJson('/api/employees?q=ELETRIC%C3%8DSTA')
+    const nameResult = await getEmployeePage('/api/employees?q=fABio')
+    const professionResult = await getEmployeePage('/api/employees?q=ELETRIC%C3%8DSTA')
     const expectedNameIds = employees
       .filter(employee => employee.name.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().includes('fabio'))
       .map(employee => employee.id)
@@ -71,13 +79,13 @@ describe('employees HTTP API', async () => {
       .map(employee => employee.id)
 
     expect(nameResult.response.status).toBe(200)
-    expect(employeeIds((nameResult.body as EmployeePage).items)).toEqual(expectedNameIds)
+    expect(employeeIds(nameResult.body.items)).toEqual(expectedNameIds)
     expect(professionResult.response.status).toBe(200)
-    expect(employeeIds((professionResult.body as EmployeePage).items)).toEqual(expectedProfessionIds)
+    expect(employeeIds(professionResult.body.items)).toEqual(expectedProfessionIds)
   })
 
   it('treats search text as a literal substring rather than a SQL wildcard', async () => {
-    const { response, body } = await getJson('/api/employees?q=%25')
+    const { response, body } = await getEmployeePage('/api/employees?q=%25')
 
     expect(response.status).toBe(200)
     expect(body).toEqual({ items: [], total: 0, nextOffset: null })
@@ -87,15 +95,44 @@ describe('employees HTTP API', async () => {
     ['price-asc', 'asc'],
     ['price-desc', 'desc'],
   ] as const)('orders by %s with employee ID as the stable tie-breaker', async (sort, direction) => {
-    const { response, body } = await getJson(`/api/employees?sort=${sort}`)
+    const { response, body } = await getEmployeePage(`/api/employees?sort=${sort}`)
 
     expect(response.status).toBe(200)
-    expect(employeeIds((body as EmployeePage).items)).toEqual(sortedIds(direction).slice(0, 12))
+    expect(employeeIds(body.items)).toEqual(sortedIds(direction).slice(0, 12))
+  })
+
+  it('combines inclusive price bounds with search', async () => {
+    const matching = await getEmployeePage('/api/employees?minPrice=150&maxPrice=150&q=fabio')
+    const nonmatching = await getEmployeePage('/api/employees?maxPrice=149.99&q=fabio')
+
+    expect(matching.response.status).toBe(200)
+    expect(matching.body).toMatchObject({ total: 8, nextOffset: null })
+    expect(employeeIds(matching.body.items)).toEqual(
+      employees.filter(employee => employee.price === 150).map(employee => employee.id),
+    )
+    expect(nonmatching.response.status).toBe(200)
+    expect(nonmatching.body).toEqual({ items: [], total: 0, nextOffset: null })
+  })
+
+  it('paginates and orders results with only a minimum price', async () => {
+    const filter = 'minPrice=150&sort=price-desc'
+    const first = await getEmployeePage(`/api/employees?${filter}`)
+    const second = await getEmployeePage(`/api/employees?${filter}&offset=12`)
+    const expectedIds = sortedIds('desc').filter(id =>
+      employees.some(employee => employee.id === id && employee.price >= 150),
+    )
+
+    expect(first.response.status).toBe(200)
+    expect(second.response.status).toBe(200)
+    expect(first.body).toMatchObject({ total: 16, nextOffset: 12 })
+    expect(second.body).toMatchObject({ total: 16, nextOffset: null })
+    expect(employeeIds(first.body.items)).toEqual(expectedIds.slice(0, 12))
+    expect(employeeIds(second.body.items)).toEqual(expectedIds.slice(12))
   })
 
   it('reports filtered and past-end page metadata consistently', async () => {
-    const filteredPastEnd = await getJson('/api/employees?q=Ribeiro&offset=12')
-    const beyondCatalog = await getJson('/api/employees?offset=48')
+    const filteredPastEnd = await getEmployeePage('/api/employees?q=Ribeiro&offset=12')
+    const beyondCatalog = await getEmployeePage('/api/employees?offset=48')
 
     expect(filteredPastEnd.response.status).toBe(200)
     expect(filteredPastEnd.body).toEqual({ items: [], total: 8, nextOffset: null })
@@ -104,12 +141,12 @@ describe('employees HTTP API', async () => {
   })
 
   it('returns an employee by ID and a real 404 for an unknown ID', async () => {
-    const detail = await getJson('/api/employees/1')
-    const missing = await getJson('/api/employees/99999')
+    const detail = await getJson('/api/employees/1', employeeSchema)
+    const missing = await getResponse('/api/employees/99999')
 
     expect(detail.response.status).toBe(200)
     expect(detail.body).toEqual(employees.find(employee => employee.id === '1'))
-    expect(missing.response.status).toBe(404)
+    expect(missing.status).toBe(404)
   })
 
   it.each([
@@ -122,8 +159,12 @@ describe('employees HTTP API', async () => {
     '/api/employees?q=Ana&q=F%C3%A1bio',
     '/api/employees?sort=price-asc&sort=price-desc',
     '/api/employees?offset=0&offset=12',
+    '/api/employees?minPrice=-1',
+    '/api/employees?maxPrice=abc',
+    '/api/employees?minPrice=200&maxPrice=100',
+    '/api/employees?maxPrice=120&maxPrice=180',
   ])('rejects invalid or repeated query input: %s', async (path) => {
-    const { response } = await getJson(path)
+    const response = await getResponse(path)
 
     expect(response.status).toBe(400)
   })

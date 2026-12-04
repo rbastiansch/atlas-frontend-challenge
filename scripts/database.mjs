@@ -4,8 +4,9 @@ import { getDatabase } from '../server/utils/database.ts'
 import { employees as employeeTable } from '../database/schema.ts'
 
 const command = process.argv[2]
+const isSupportedCommand = command === 'init' || command === 'seed'
 
-if (!['init', 'seed'].includes(command)) {
+if (!isSupportedCommand) {
   throw new Error('Usage: node scripts/database.mjs <init|seed>')
 }
 
@@ -26,7 +27,6 @@ try {
             set: {
               name: employee.name,
               profession: employee.profession,
-              initials: employee.initials,
               profile_img: employee.profile_img,
               price: employee.price,
               description: employee.description,

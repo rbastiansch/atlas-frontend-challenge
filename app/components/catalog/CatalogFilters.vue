@@ -19,6 +19,44 @@
         autocomplete="off"
       />
     </div>
+    <div class="grid grid-cols-2 gap-3">
+      <div class="grid min-w-0 gap-1.5">
+        <label class="text-sm font-medium text-ink" for="catalog-min-price">
+          Preço mínimo
+        </label>
+        <CommonInputNumber
+          id="catalog-min-price"
+          v-model.optional="minPrice"
+          :min="0"
+          :increment="false"
+          :decrement="false"
+          :format-options="priceFormat"
+          :aria-invalid="!isPriceRangeValid"
+          :aria-describedby="isPriceRangeValid ? undefined : 'catalog-price-error'"
+          class="w-full"
+          :ui="{ base: 'min-h-11 rounded-lg bg-white px-3 text-base text-ink shadow-sm' }"
+          placeholder="Sem mínimo"
+        />
+      </div>
+      <div class="grid min-w-0 gap-1.5">
+        <label class="text-sm font-medium text-ink" for="catalog-max-price">
+          Preço máximo
+        </label>
+        <CommonInputNumber
+          id="catalog-max-price"
+          v-model.optional="maxPrice"
+          :min="0"
+          :increment="false"
+          :decrement="false"
+          :format-options="priceFormat"
+          :aria-invalid="!isPriceRangeValid"
+          :aria-describedby="isPriceRangeValid ? undefined : 'catalog-price-error'"
+          class="w-full"
+          :ui="{ base: 'min-h-11 rounded-lg bg-white px-3 text-base text-ink shadow-sm' }"
+          placeholder="Sem máximo"
+        />
+      </div>
+    </div>
     <div class="grid gap-1.5">
       <label class="text-sm font-medium text-ink" for="catalog-sort">
         Ordenar por
@@ -32,11 +70,13 @@
         placeholder="Ordenar por preço"
       />
     </div>
+    <p v-if="!isPriceRangeValid" id="catalog-price-error" class="text-sm text-error sm:col-span-3" role="alert">
+      O preço mínimo deve ser menor ou igual ao máximo.
+    </p>
   </form>
 
-  <div class="mt-3 flex min-h-11 items-center gap-3">
+  <div v-if="isActive" class="mt-3 flex min-h-11 items-center justify-end gap-3">
     <CommonButton
-      v-if="isActive"
       variant="link"
       class="!px-0 !py-0 text-sm"
       @click="emit('clear')"
@@ -49,10 +89,17 @@
 <script setup lang="ts">
 import type { CatalogSort } from '#shared/types/employee'
 
-defineProps<{ isActive: boolean }>()
+defineProps<{ isActive: boolean; isPriceRangeValid: boolean }>()
 
 const search = defineModel<string>('search', { required: true })
 const sort = defineModel<CatalogSort>('sort', { required: true })
+const minPrice = defineModel<number>('minPrice')
+const maxPrice = defineModel<number>('maxPrice')
+const priceFormat: Intl.NumberFormatOptions = {
+  style: 'currency',
+  currency: 'BRL',
+  minimumFractionDigits: 0,
+}
 const emit = defineEmits<{ clear: [] }>()
 
 const sortOptions = [
@@ -62,9 +109,9 @@ const sortOptions = [
 </script>
 
 <style scoped>
-@media (min-width: 640px) {
+@media (min-width: 768px) {
   .catalog__filters {
-    grid-template-columns: minmax(0, 1fr) minmax(220px, 280px);
+    grid-template-columns: minmax(0, 1fr) minmax(240px, 320px) minmax(160px, 240px);
   }
 }
 </style>
