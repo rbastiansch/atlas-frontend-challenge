@@ -16,6 +16,42 @@ Run `make test`, `make lint`, `make typecheck`, or `make build` from the
 repository root. Each command runs in Docker and can run without the dev server.
 The production build writes to `.output/` in the repository.
 
+## Local worker API
+
+Copy `.env.example` to `.env`, build the local app image, and prepare the catalog:
+
+```sh
+cp .env.example .env
+make init
+make db-seed
+make up
+```
+
+`make db-seed` waits for PostgreSQL, applies the migrations, and upserts the same
+24 fictional workers by ID. Use `make db-migrate` to apply only the migrations
+or `make db-up` to start only PostgreSQL. Compose reads `DATABASE_URL` from
+`.env` and connects to `db:5432` over its internal network. PostgreSQL data
+persists across `make down`.
+
+For commands that run directly on the host, use the published port `55432`.
+Set the host URL for that command only, since an exported `DATABASE_URL` takes
+precedence over `.env` in Compose. Keep the URL private on the server.
+
+```sh
+DATABASE_URL=postgresql://hirelocal:hirelocal@127.0.0.1:55432/hirelocal yarn test:server
+```
+
+Try the routes once the app is running:
+
+```sh
+curl 'http://localhost:3000/api/workers?q=eletricista&sort=price-asc&offset=0'
+curl 'http://localhost:3000/api/workers/1'
+```
+
+The list returns `items`, `total`, and `nextOffset` in pages of 12. The details
+route returns HTTP 404 for an unknown worker. The server suite uses Vitest to
+start Nitro and exercise the HTTP endpoints against the seeded database.
+
 ## Setup
 
 For development outside Docker, use Node.js 26 and Yarn Classic. If you use

@@ -1,8 +1,8 @@
-# Mão Local UI guidelines
+# HireLocal UI guidelines
 
 ## Documentation
 
-Nuxt UI is the component library for Mão Local. Start with its official `llms.txt` index and open the relevant component or theming page before implementing a primitive. Check the props, slots, events, and variants against the version installed in the project. Use the Nuxt index for framework APIs such as routing, auto-imports, and configuration. [Nuxt UI documentation index](https://ui.nuxt.com/llms.txt) · [Nuxt documentation index](https://nuxt.com/llms.txt)
+Nuxt UI is the component library for HireLocal. Start with its official `llms.txt` index and open the relevant component or theming page before implementing a primitive. Check the props, slots, events, and variants against the version installed in the project. Use the Nuxt index for framework APIs such as routing, auto-imports, and configuration. [Nuxt UI documentation index](https://ui.nuxt.com/llms.txt) · [Nuxt documentation index](https://nuxt.com/llms.txt)
 
 ## Components
 
@@ -22,7 +22,7 @@ Nuxt UI is the component library for Mão Local. Start with its official `llms.t
 
 ## Theme
 
-- Set shared Nuxt UI slot styles, variants, and defaults in [`app/app.config.ts`](../app/app.config.ts). The current theme uses `mao-local` as primary and `slate` as neutral, with shared styles for avatars, buttons, and cards.
+- Set shared Nuxt UI slot styles, variants, and defaults in [`app/app.config.ts`](../app/app.config.ts). The current theme uses `hire-local` as primary and `slate` as neutral, with shared styles for avatars, buttons, and cards.
 - Define semantic color tokens in [`app/assets/css/main.css`](../app/assets/css/main.css). Use `bg-canvas` for the app background, `text-ink` for base text, `text-ink-strong` for emphasis, and `border-divider` for dividers.
 - Use Tailwind utilities for local layout and the Nuxt UI `ui` prop when styling a component slot at a specific call site. Keep layout-specific dimensions and grid tracks in scoped CSS when that makes the layout easier to read. [Nuxt UI component theming](https://ui.nuxt.com/docs/getting-started/theme/components)
 

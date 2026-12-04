@@ -1,6 +1,6 @@
 import type { Worker } from '~/types/worker'
 
-const examples: Omit<Worker, 'id'>[] = [
+const examples: Omit<Worker, 'id' | 'profile_img'>[] = [
   {
     name: 'Ana Ribeiro',
     profession: 'Eletricista',
@@ -29,4 +29,8 @@ const examples: Omit<Worker, 'id'>[] = [
 
 export const workers: readonly Worker[] = Array.from({ length: 8 }, () => examples)
   .flat()
-  .map((worker, index) => ({ ...worker, id: String(index + 1) }))
+  .map((worker, index) => ({
+    ...worker,
+    id: String(index + 1),
+    profile_img: 'https://picsum.photos/id/237/200/300',
+  }))

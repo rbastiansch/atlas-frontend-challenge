@@ -1,7 +1,7 @@
 export default defineAppConfig({
   ui: {
     colors: {
-      primary: 'mao-local',
+      primary: 'hire-local',
       neutral: 'slate',
     },
     avatar: {

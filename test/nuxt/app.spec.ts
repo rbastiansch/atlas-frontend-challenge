@@ -7,7 +7,7 @@ describe('worker catalog routes', () => {
   it('shows the first batch of workers on the home page', async () => {
     await renderSuspended(App, { route: '/' })
 
-    expect(screen.getByRole('link', { name: 'Mão Local' })).toBeDefined()
+    expect(screen.getByRole('link', { name: 'HireLocal' })).toBeDefined()
     expect(screen.getAllByRole('article')).toHaveLength(12)
   })
 

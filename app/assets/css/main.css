@@ -2,21 +2,21 @@
 @import "@nuxt/ui";
 
 @theme static {
-  --color-mao-local-50: #f0f8f7;
-  --color-mao-local-100: #d8f2e6;
-  --color-mao-local-200: #aee5d5;
-  --color-mao-local-300: #79cfb9;
-  --color-mao-local-400: #43ad96;
-  --color-mao-local-500: #146153;
-  --color-mao-local-600: #104f44;
-  --color-mao-local-700: #0e433b;
-  --color-mao-local-800: #0e3732;
-  --color-mao-local-900: #0c302b;
-  --color-mao-local-950: #061d1b;
+  --color-hire-local-50: #f0f8f7;
+  --color-hire-local-100: #d8f2e6;
+  --color-hire-local-200: #aee5d5;
+  --color-hire-local-300: #79cfb9;
+  --color-hire-local-400: #43ad96;
+  --color-hire-local-500: #146153;
+  --color-hire-local-600: #104f44;
+  --color-hire-local-700: #0e433b;
+  --color-hire-local-800: #0e3732;
+  --color-hire-local-900: #0c302b;
+  --color-hire-local-950: #061d1b;
 
   --color-canvas: #edf3f5;
   --color-ink: #222c38;
   --color-ink-strong: #142333;
   --color-divider: #d5e0e3;
-  --color-avatar-surface: var(--color-mao-local-100);
+  --color-avatar-surface: var(--color-hire-local-100);
 }

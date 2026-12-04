@@ -8,7 +8,7 @@
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="app-header__icon">
               <path stroke-linecap="round" stroke-linejoin="round" d="m3 10 9-7 9 7M5 9v11h5v-6h4v6h5V9" />
             </svg>
-            Mão Local
+            HireLocal
           </NuxtLink>
         </div>
       </header>
