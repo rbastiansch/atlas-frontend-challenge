@@ -28,7 +28,8 @@ make up
 ```
 
 `make db-seed` waits for PostgreSQL, pushes the Drizzle schema, and upserts the
-same 24 fictional employees by ID. Use `make db-push` to prepare the local schema
+same 1,000 fictional employees by ID. Profiles use deterministic names, prices,
+services, and OCI photo URLs mapped to IDs. Use `make db-push` to prepare the local schema
 or `make db-up` to start only PostgreSQL. Compose reads `DATABASE_URL` from
 `.env` and connects to `db:5432` over its internal network. PostgreSQL data
 persists across `make down`.
@@ -130,3 +131,15 @@ bun run preview
 ```
 
 Check out the [deployment documentation](https://nuxt.com/docs/getting-started/deployment) for more information.
+
+## Accessibility and performance
+
+The catalog and profile render route-specific titles and descriptions on the server.
+The keyboard skip link targets the main content, and the catalog exposes the cards
+as a list with a separate status for the result count.
+
+The first catalog batch is rendered on the server and reused during hydration.
+Later batches load as users scroll, and text searches are debounced. Nuxt Image
+serves profile photos in fixed 80 × 80 slots with 1× and 2× densities. The first
+catalog photo and the profile photo load eagerly. Remaining catalog photos use
+native lazy loading.

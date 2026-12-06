@@ -1,4 +1,5 @@
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useDebounceFn } from '@vueuse/core'
 import type { CatalogFilterRefs, CatalogSentinelTarget } from '~/types/catalog'
 import { fetchEmployees } from '~/services/employees'
 import { isValidCatalogPriceRange } from '#shared/catalog-price'
@@ -34,7 +35,11 @@ export async function useCatalogEmployees({ search, sort, minPrice, maxPrice }: 
       total.value = result.total
       nextOffset.value = result.nextOffset
     } catch {
-      if (version === requestVersion) firstPageError.value = true
+      if (version === requestVersion) {
+        employees.value = []
+        total.value = null
+        firstPageError.value = true
+      }
     } finally {
       if (version === requestVersion) isLoading.value = false
     }
@@ -77,16 +82,31 @@ export async function useCatalogEmployees({ search, sort, minPrice, maxPrice }: 
     }
   }
 
+  const debouncedSearch = useDebounceFn(fetchFirstPage, 300)
+
   watch(
-    [search, sort, minPrice, maxPrice],
-    () => {
+    [() => search.value.trim(), sort, minPrice, maxPrice],
+    ([query, currentSort, minimum, maximum], [previousQuery, previousSort, previousMin, previousMax]) => {
+      debouncedSearch.cancel()
       const version = ++requestVersion
       nextOffset.value = null
       firstPageError.value = false
       paginationError.value = false
       isLoadingNext.value = false
       isLoading.value = false
-      if (isValidCatalogPriceRange(minPrice.value, maxPrice.value)) void fetchFirstPage(version)
+      if (!isValidCatalogPriceRange(minimum, maximum)) return
+
+      const isOnlySearchChange = query !== previousQuery
+        && currentSort === previousSort
+        && minimum === previousMin
+        && maximum === previousMax
+
+      if (isOnlySearchChange) {
+        void debouncedSearch(version)
+        return
+      }
+
+      void fetchFirstPage(version)
     },
   )
 
@@ -126,6 +146,7 @@ export async function useCatalogEmployees({ search, sort, minPrice, maxPrice }: 
 
   onBeforeUnmount(() => {
     isMounted = false
+    debouncedSearch.cancel()
     requestVersion += 1
     observer?.disconnect()
   })

@@ -41,10 +41,10 @@ export function useCatalogFilters() {
 
     if (q) query.q = q
     if (sort.value) query.sort = sort.value
-    if (isPriceRangeValid.value) {
-      if (minPrice.value !== undefined) query.minPrice = String(minPrice.value)
-      if (maxPrice.value !== undefined) query.maxPrice = String(maxPrice.value)
-    }
+    if (!isPriceRangeValid.value) return query
+
+    if (minPrice.value !== undefined) query.minPrice = String(minPrice.value)
+    if (maxPrice.value !== undefined) query.maxPrice = String(maxPrice.value)
 
     return query
   })
@@ -97,15 +97,13 @@ export function useCatalogFilters() {
           const currentState = normalizeRouteState(route.query)
           if (stateKey(nextState) === stateKey(currentState)) return
 
-          const query = { ...route.query }
-          if (nextState.q) query.q = nextState.q
-          else delete query.q
-          if (nextState.sort) query.sort = nextState.sort
-          else delete query.sort
-          if (nextState.minPrice !== undefined) query.minPrice = String(nextState.minPrice)
-          else delete query.minPrice
-          if (nextState.maxPrice !== undefined) query.maxPrice = String(nextState.maxPrice)
-          else delete query.maxPrice
+          const query = {
+            ...route.query,
+            q: nextState.q || undefined,
+            sort: nextState.sort || undefined,
+            minPrice: nextState.minPrice?.toString(),
+            maxPrice: nextState.maxPrice?.toString(),
+          }
 
           lastOwnState = stateKey(nextState)
           await router.replace({ query })

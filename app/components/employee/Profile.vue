@@ -7,7 +7,14 @@
       <div class="flex flex-1 flex-col items-center justify-center text-center">
         <CommonAvatar
           aria-hidden="true"
+          alt=""
+          :src="employee.profile_img"
           :text="getInitials(employee.name)"
+          loading="eager"
+          :width="80"
+          :height="80"
+          fit="cover"
+          format="webp"
           size="3xl"
           class="employee-profile__avatar"
         />

@@ -63,25 +63,27 @@ describe('employees HTTP API', async () => {
     expect(second.response.status).toBe(200)
     expect(secondPage.items).toHaveLength(12)
     expect(secondPage.total).toBe(employees.length)
-    expect(secondPage.nextOffset).toBeNull()
+    expect(secondPage.nextOffset).toBe(24)
     expect(employeeIds(secondPage.items)).toEqual(employees.slice(12, 24).map(employee => employee.id))
     expect(employeeIds(firstPage.items).some(id => employeeIds(secondPage.items).includes(id))).toBe(false)
   })
 
   it('searches names and professions without case or accent sensitivity', async () => {
-    const nameResult = await getEmployeePage('/api/employees?q=fABio')
+    const nameResult = await getEmployeePage('/api/employees?q=aLvArO')
     const professionResult = await getEmployeePage('/api/employees?q=ELETRIC%C3%8DSTA')
     const expectedNameIds = employees
-      .filter(employee => employee.name.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().includes('fabio'))
+      .filter(employee => employee.name.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().includes('alvaro'))
       .map(employee => employee.id)
     const expectedProfessionIds = employees
       .filter(employee => employee.profession.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().includes('eletricista'))
       .map(employee => employee.id)
 
     expect(nameResult.response.status).toBe(200)
-    expect(employeeIds(nameResult.body.items)).toEqual(expectedNameIds)
+    expect(nameResult.body.total).toBe(expectedNameIds.length)
+    expect(employeeIds(nameResult.body.items)).toEqual(expectedNameIds.slice(0, 12))
     expect(professionResult.response.status).toBe(200)
-    expect(employeeIds(professionResult.body.items)).toEqual(expectedProfessionIds)
+    expect(professionResult.body.total).toBe(expectedProfessionIds.length)
+    expect(employeeIds(professionResult.body.items)).toEqual(expectedProfessionIds.slice(0, 12))
   })
 
   it('treats search text as a literal substring rather than a SQL wildcard', async () => {
@@ -102,14 +104,12 @@ describe('employees HTTP API', async () => {
   })
 
   it('combines inclusive price bounds with search', async () => {
-    const matching = await getEmployeePage('/api/employees?minPrice=150&maxPrice=150&q=fabio')
-    const nonmatching = await getEmployeePage('/api/employees?maxPrice=149.99&q=fabio')
+    const matching = await getEmployeePage('/api/employees?minPrice=100&maxPrice=100&q=Adriana%20Almeida')
+    const nonmatching = await getEmployeePage('/api/employees?maxPrice=99.99&q=Adriana%20Almeida')
 
     expect(matching.response.status).toBe(200)
-    expect(matching.body).toMatchObject({ total: 8, nextOffset: null })
-    expect(employeeIds(matching.body.items)).toEqual(
-      employees.filter(employee => employee.price === 150).map(employee => employee.id),
-    )
+    expect(matching.body).toMatchObject({ total: 1, nextOffset: null })
+    expect(employeeIds(matching.body.items)).toEqual(['1'])
     expect(nonmatching.response.status).toBe(200)
     expect(nonmatching.body).toEqual({ items: [], total: 0, nextOffset: null })
   })
@@ -118,34 +118,37 @@ describe('employees HTTP API', async () => {
     const filter = 'minPrice=150&sort=price-desc'
     const first = await getEmployeePage(`/api/employees?${filter}`)
     const second = await getEmployeePage(`/api/employees?${filter}&offset=12`)
-    const expectedIds = sortedIds('desc').filter(id =>
-      employees.some(employee => employee.id === id && employee.price >= 150),
-    )
+    const eligibleIds = new Set(employees.filter(employee => employee.price >= 150).map(employee => employee.id))
+    const expectedIds = sortedIds('desc').filter(id => eligibleIds.has(id))
 
     expect(first.response.status).toBe(200)
     expect(second.response.status).toBe(200)
-    expect(first.body).toMatchObject({ total: 16, nextOffset: 12 })
-    expect(second.body).toMatchObject({ total: 16, nextOffset: null })
+    expect(first.body).toMatchObject({ total: expectedIds.length, nextOffset: 12 })
+    expect(second.body).toMatchObject({ total: expectedIds.length, nextOffset: 24 })
     expect(employeeIds(first.body.items)).toEqual(expectedIds.slice(0, 12))
-    expect(employeeIds(second.body.items)).toEqual(expectedIds.slice(12))
+    expect(employeeIds(second.body.items)).toEqual(expectedIds.slice(12, 24))
   })
 
-  it('reports filtered and past-end page metadata consistently', async () => {
-    const filteredPastEnd = await getEmployeePage('/api/employees?q=Ribeiro&offset=12')
-    const beyondCatalog = await getEmployeePage('/api/employees?offset=48')
+  it('reports the final page and keeps totals for offsets beyond the result set', async () => {
+    const lastOffset = 996
+    const lastPage = await getEmployeePage(`/api/employees?offset=${lastOffset}`)
+    const filteredPastEnd = await getEmployeePage('/api/employees?q=Almeida&offset=48')
+    const beyondCatalog = await getEmployeePage(`/api/employees?offset=${employees.length}`)
 
+    expect(lastPage.response.status).toBe(200)
+    expect(lastPage.body).toEqual({ items: employees.slice(lastOffset), total: 1000, nextOffset: null })
     expect(filteredPastEnd.response.status).toBe(200)
-    expect(filteredPastEnd.body).toEqual({ items: [], total: 8, nextOffset: null })
+    expect(filteredPastEnd.body).toEqual({ items: [], total: 40, nextOffset: null })
     expect(beyondCatalog.response.status).toBe(200)
     expect(beyondCatalog.body).toEqual({ items: [], total: employees.length, nextOffset: null })
   })
 
   it('returns an employee by ID and a real 404 for an unknown ID', async () => {
-    const detail = await getJson('/api/employees/1', employeeSchema)
+    const detail = await getJson('/api/employees/1000', employeeSchema)
     const missing = await getResponse('/api/employees/99999')
 
     expect(detail.response.status).toBe(200)
-    expect(detail.body).toEqual(employees.find(employee => employee.id === '1'))
+    expect(detail.body).toEqual(employees.find(employee => employee.id === '1000'))
     expect(missing.status).toBe(404)
   })
 

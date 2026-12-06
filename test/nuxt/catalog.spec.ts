@@ -87,10 +87,11 @@ it('keeps the first page after a failed next-page request and retries it', async
   }
 })
 
-it('trims search input, keeps current results while loading, and replaces them with the filtered response', async () => {
+it('debounces text search and keeps results during loading and clears them if a new search fails', async () => {
   clearNuxtData(key => key.startsWith('catalog-initial-page:'))
   let requestCount = 0
   const requests: URL[] = []
+  let failPlumberSearch = true
   let resolveSearch: ((result: EmployeePage) => void) | undefined
   const searchResponse = new Promise<EmployeePage>((resolve) => {
     resolveSearch = resolve
@@ -107,7 +108,10 @@ it('trims search input, keeps current results while loading, and replaces them w
       }
     }
 
-    return searchResponse
+    if (requests.at(-1)?.searchParams.get('q') !== 'encanador') return searchResponse
+    if (failPlumberSearch) throw createError({ statusCode: 500, statusMessage: 'Falha temporária' })
+
+    return { items: createEmployees(30, 1), total: 1, nextOffset: null }
   })
 
   try {
@@ -116,7 +120,9 @@ it('trims search input, keeps current results while loading, and replaces them w
     const initialCard = screen.getByRole('article')
     const searchbox = screen.getByRole('searchbox', { name: 'Buscar por nome ou profissão' })
 
+    await fireEvent.update(searchbox, 'ele')
     await fireEvent.update(searchbox, '  eletricista  ')
+    expect(requests).toHaveLength(1)
     await waitFor(() => expect(requests).toHaveLength(2))
     expect(requests[1]?.searchParams.get('q')).toBe('eletricista')
     expect(requests[1]?.searchParams.get('offset')).toBe('0')
@@ -137,6 +143,21 @@ it('trims search input, keeps current results while loading, and replaces them w
     expect(await screen.findByRole('heading', { name: 'Profissional 21' })).toBeDefined()
     expect(screen.getByText('5 profissionais encontrados')).toBeDefined()
     expect(screen.queryByRole('heading', { name: 'Profissional 1' })).toBeNull()
+    expect(requests).toHaveLength(2)
+
+    await fireEvent.update(screen.getByRole('searchbox', { name: 'Buscar por nome ou profissão' }), 'encanador')
+    await waitFor(() => expect(requests.map(request => request.searchParams.get('q'))).toContain('encanador'))
+
+    const error = await screen.findByRole('alert')
+    expect(screen.queryAllByRole('article')).toHaveLength(0)
+    expect(screen.queryByText('5 profissionais encontrados')).toBeNull()
+    expect(screen.queryByText('Nenhum profissional encontrado')).toBeNull()
+
+    failPlumberSearch = false
+    await fireEvent.click(within(error).getByRole('button', { name: 'Tentar novamente' }))
+    expect(await screen.findByRole('heading', { name: 'Profissional 31' })).toBeDefined()
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(requests.at(-1)?.searchParams.get('q')).toBe('encanador')
   }
   finally {
     resolveSearch?.({ items: [], total: 0, nextOffset: null })

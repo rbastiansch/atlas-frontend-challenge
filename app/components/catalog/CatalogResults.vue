@@ -1,8 +1,10 @@
 <template>
   <section role="region" aria-label="Resultados da busca">
-    <p v-if="total !== null" class="mt-3 text-base leading-relaxed text-slate-600 sm:text-lg">
-      {{ total }} profissionais encontrados
-    </p>
+    <div aria-live="polite" aria-atomic="true">
+      <p v-if="total !== null" class="mt-3 text-base leading-relaxed text-slate-600 sm:text-lg">
+        {{ total }} profissionais encontrados
+      </p>
+    </div>
 
     <div class="mt-2 flex min-h-6 items-center">
       <p v-if="isLoading" class="text-sm text-slate-600" role="status">
@@ -29,19 +31,22 @@
       />
     </div>
 
-    <div
+    <ul
       v-if="employees.length"
+      role="list"
+      aria-label="Profissionais"
       class="mt-5 grid grid-cols-1 gap-5 sm:gap-6 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4"
-      aria-live="polite"
-      :aria-busy="isLoading"
+      :aria-busy="isLoading || isLoadingNext"
     >
-      <CatalogEmployeeCard
-        v-for="employee in employees"
-        :key="employee.id"
-        :employee="employee"
-        :query="detailQuery"
-      />
-    </div>
+      <li v-for="(employee, index) in employees" :key="employee.id" class="min-w-0">
+        <CatalogEmployeeCard
+          class="h-full"
+          :employee="employee"
+          :query="detailQuery"
+          :loading="index === 0 ? 'eager' : 'lazy'"
+        />
+      </li>
+    </ul>
 
     <div
       :ref="setSentinel"

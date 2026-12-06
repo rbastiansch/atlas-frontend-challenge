@@ -1,5 +1,5 @@
 <template>
-  <main class="mx-auto w-full max-w-screen-xl px-4 py-8 text-ink sm:px-6 sm:py-10 lg:px-8">
+  <main id="conteudo-principal" tabindex="-1" class="mx-auto w-full max-w-screen-xl px-4 py-8 text-ink sm:px-6 sm:py-10 lg:px-8">
     <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">
       Perfil profissional
     </h1>
@@ -46,6 +46,13 @@ if (!employee.value) {
     fatal: true,
   })
 }
+
+const { name, profession } = employee.value
+
+useSeoMeta({
+  title: `${name} — ${profession} | HireLocal`,
+  description: `Conheça ${name}, profissional da área de ${profession}. Confira os serviços e o preço no HireLocal.`,
+})
 
 const returnToResults = computed(() => ({
   path: '/',

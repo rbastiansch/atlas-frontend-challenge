@@ -9,17 +9,16 @@ export function getCatalogQuery(query: LocationQuery): CatalogQuery {
   for (const key of ['q', 'sort'] as const) {
     const value = query[key]
     const isNonBlankQueryValue = is(String, value) && Boolean(value.trim())
-    if (isNonBlankQueryValue) {
-      result[key] = value
-    }
+    if (!isNonBlankQueryValue) continue
+    result[key] = value
   }
 
   const minPrice = parseCatalogPrice(is(String, query.minPrice) ? query.minPrice : undefined)
   const maxPrice = parseCatalogPrice(is(String, query.maxPrice) ? query.maxPrice : undefined)
-  if (isValidCatalogPriceRange(minPrice, maxPrice)) {
-    if (minPrice !== undefined) result.minPrice = String(minPrice)
-    if (maxPrice !== undefined) result.maxPrice = String(maxPrice)
-  }
+  if (!isValidCatalogPriceRange(minPrice, maxPrice)) return result
+
+  if (minPrice !== undefined) result.minPrice = String(minPrice)
+  if (maxPrice !== undefined) result.maxPrice = String(maxPrice)
 
   return result
 }

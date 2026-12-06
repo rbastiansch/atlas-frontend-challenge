@@ -2,6 +2,12 @@
   <UApp :locale="pt_br">
     <div class="min-h-screen bg-canvas text-ink">
       <NuxtRouteAnnouncer />
+      <a
+        href="#conteudo-principal"
+        class="sr-only z-50 rounded bg-white px-4 py-2 text-primary focus:not-sr-only focus:absolute focus:left-4 focus:top-4"
+      >
+        Ir para o conteúdo principal
+      </a>
       <header class="border-b border-divider bg-white">
         <div class="mx-auto flex max-w-screen-2xl items-center px-4 py-4 sm:px-6 lg:px-8">
           <NuxtLink to="/" class="inline-flex items-center gap-2 rounded text-xl font-bold text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">
@@ -19,8 +25,6 @@
 
 <script setup lang="ts">
 import { pt_br } from '@nuxt/ui/locale'
-
-useHead({ htmlAttrs: { lang: 'pt-BR' } })
 </script>
 
 <style scoped>

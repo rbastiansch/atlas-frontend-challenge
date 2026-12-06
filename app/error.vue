@@ -20,10 +20,16 @@
 <script setup lang="ts">
 import type { NuxtError } from '#app'
 
-useHead({ htmlAttrs: { lang: 'pt-BR' } })
-
 const { error } = defineProps<{ error: NuxtError }>()
 const isNotFound = computed(() => error.statusCode === 404)
+
+useSeoMeta({
+  title: () => isNotFound.value ? 'Página não encontrada | HireLocal' : 'Algo deu errado | HireLocal',
+  description: () => isNotFound.value
+    ? 'A página solicitada não está disponível. Volte ao catálogo de profissionais do HireLocal.'
+    : 'Ocorreu um erro ao carregar a página. Volte ao catálogo de profissionais do HireLocal e tente novamente.',
+  robots: 'noindex',
+})
 </script>
 
 <style scoped>
