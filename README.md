@@ -57,6 +57,46 @@ The list returns `items`, `total`, and `nextOffset` in pages of 12. The details
 route returns HTTP 404 for an unknown employee. The server suite uses Vitest to
 start Nitro and exercise the HTTP endpoints against the seeded database.
 
+## Code coverage
+
+Run `yarn test:coverage` for the Nuxt application. With the local PostgreSQL
+database seeded, run `yarn test:coverage:server` using the same local
+`DATABASE_URL` as `yarn test:server`. The server command collects coverage from
+the Nitro process started by the HTTP tests.
+
+Each command requires 85% coverage for lines, statements, functions, and
+branches. Both generate HTML and LCOV reports under `coverage/app/` or
+`coverage/server/`, respectively, even when a threshold fails.
+
+The pull request workflow runs both coverage commands with a seeded PostgreSQL
+service. To enforce the result before merge, require the **Validate** status
+check on the production branch in GitHub's branch protection settings.
+
+## Observability
+
+Set `NUXT_PUBLIC_POSTHOG_KEY` to the PostHog project token and
+`NUXT_PUBLIC_POSTHOG_HOST` to its ingestion host (for example,
+`https://us.i.posthog.com` or `https://eu.i.posthog.com`). Configure these as
+Vercel environment variables and redeploy. Telemetry is disabled without a
+project token or ingestion host.
+
+Filter logs by the `deployment.environment` resource attribute. When
+`VERCEL_ENV` is available, logs use its value.
+
+PostHog receives browser actions, API outcomes and unexpected browser/Nitro
+exceptions. Filter the Logs view by `hirelocal-browser` or `hirelocal-nitro`.
+Application log fields use route templates, status and duration. They exclude
+raw search terms, request bodies and database credentials. Browser autocapture
+and session replay are disabled.
+
+- `catalog.filters_changed` records the wait before sending the search, including
+  debounce. `catalog.search_completed` measures from the last filter change to
+  the Vue results update. `catalog.request` measures the browser request through
+  response parsing, and `catalog.request_failed` measures network failures.
+- `catalog.api.response` records when Nitro received and sent the response, the
+  total duration, and the database start offset and duration when a query ran.
+  Database timing includes connection checkout and the full query or transaction.
+
 ## Setup
 
 For development outside Docker, use Node.js 26 and Yarn Classic. If you use

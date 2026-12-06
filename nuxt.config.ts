@@ -1,6 +1,17 @@
+const imageHost = 'objectstorage.sa-saopaulo-1.oraclecloud.com'
+
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   modules: ['@nuxt/image', '@nuxt/ui', '@nuxt/eslint'],
+  runtimeConfig: {
+    public: {
+      posthogKey: '',
+      posthogHost: '',
+    },
+  },
+  appConfig: {
+    posthogEnvironment: process.env.VERCEL_ENV,
+  },
   app: {
     head: {
       title: 'HireLocal',
@@ -8,8 +19,23 @@ export default defineNuxtConfig({
     },
   },
   image: {
-    domains: ['objectstorage.sa-saopaulo-1.oraclecloud.com'],
+    domains: [imageHost],
     screens: { avatar: 80, avatar2x: 160 },
+  },
+  hooks: {
+    'nitro:config'(config) {
+      const images = config.vercel?.config?.images
+      if (!images) return
+
+      images.domains = []
+      images.remotePatterns = [{
+        protocol: 'https',
+        hostname: '^objectstorage\\.sa-saopaulo-1\\.oraclecloud\\.com$',
+        port: '',
+        pathname: '^/n/grybxo6bwnmn/b/bucket-lingoloop/o/ai-mocks/[0-9]{6}\\.jpg$',
+        search: '',
+      }]
+    },
   },
   css: ['~/assets/css/main.css'],
   ui: { colorMode: false, fonts: false },

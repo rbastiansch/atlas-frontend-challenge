@@ -4,8 +4,12 @@ import type { CatalogFilterRefs, CatalogSentinelTarget } from '~/types/catalog'
 import { fetchEmployees } from '~/services/employees'
 import { isValidCatalogPriceRange } from '#shared/catalog-price'
 import type { Employee } from '#shared/types/employee'
+import type { LogAttributes } from '#shared/logger'
+import { Catalog, elapsedMs } from '#shared/logger'
+import { getCatalogLogger } from '~/utils/catalog-logger'
 
 export async function useCatalogEmployees({ search, sort, minPrice, maxPrice }: CatalogFilterRefs) {
+  const log = getCatalogLogger()
   const employees = ref<Employee[]>([])
   const total = ref<number | null>(null)
   const nextOffset = ref<number | null>(null)
@@ -46,6 +50,7 @@ export async function useCatalogEmployees({ search, sort, minPrice, maxPrice }: 
   }
 
   async function retryFirstPage() {
+    log?.info(Catalog.Retry, { page: 'first' })
     const version = ++requestVersion
     nextOffset.value = null
     paginationError.value = false
@@ -59,6 +64,7 @@ export async function useCatalogEmployees({ search, sort, minPrice, maxPrice }: 
       && !isLoadingNext.value
       && (!paginationError.value || retry)
     if (!canLoadNextPage) return
+    if (retry) log?.info(Catalog.Retry, { page: 'next' })
 
     const version = requestVersion
     isLoadingNext.value = true
@@ -82,7 +88,18 @@ export async function useCatalogEmployees({ search, sort, minPrice, maxPrice }: 
     }
   }
 
-  const debouncedSearch = useDebounceFn(fetchFirstPage, 300)
+  async function refreshFirstPage(version: number, changes: LogAttributes, changedAt: number) {
+    const waitMs = elapsedMs(changedAt)
+    log?.info(Catalog.FiltersChanged, { ...changes, wait_ms: waitMs })
+    await fetchFirstPage(version)
+    if (!log || version !== requestVersion) return
+
+    await nextTick()
+    if (version !== requestVersion) return
+    log.info(Catalog.SearchCompleted, { ...changes, wait_ms: waitMs, duration_ms: elapsedMs(changedAt), success: !firstPageError.value })
+  }
+
+  const debouncedSearch = useDebounceFn(refreshFirstPage, 300)
 
   watch(
     [() => search.value.trim(), sort, minPrice, maxPrice],
@@ -94,19 +111,26 @@ export async function useCatalogEmployees({ search, sort, minPrice, maxPrice }: 
       paginationError.value = false
       isLoadingNext.value = false
       isLoading.value = false
-      if (!isValidCatalogPriceRange(minimum, maximum)) return
-
-      const isOnlySearchChange = query !== previousQuery
-        && currentSort === previousSort
-        && minimum === previousMin
-        && maximum === previousMax
-
-      if (isOnlySearchChange) {
-        void debouncedSearch(version)
+      if (!isValidCatalogPriceRange(minimum, maximum)) {
+        log?.warn(Catalog.InvalidPriceRange)
         return
       }
 
-      void fetchFirstPage(version)
+      const changes = {
+        search_changed: query !== previousQuery,
+        sort_changed: currentSort !== previousSort,
+        price_changed: minimum !== previousMin || maximum !== previousMax,
+      }
+
+      const isOnlySearchChange = changes.search_changed && !changes.sort_changed && !changes.price_changed
+      const changedAt = performance.now()
+
+      if (isOnlySearchChange) {
+        void debouncedSearch(version, changes, changedAt)
+        return
+      }
+
+      void refreshFirstPage(version, changes, changedAt)
     },
   )
 

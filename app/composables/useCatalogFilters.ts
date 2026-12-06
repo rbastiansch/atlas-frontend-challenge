@@ -2,6 +2,8 @@ import { computed, onScopeDispose, ref, watch } from 'vue'
 import { onBeforeRouteLeave } from 'vue-router'
 import type { LocationQuery } from 'vue-router'
 import { getCatalogQuery } from '~/utils/catalog-query'
+import { Catalog } from '#shared/logger'
+import { getCatalogLogger } from '~/utils/catalog-logger'
 import type { CatalogQuery } from '~/types/catalog'
 import { isValidCatalogPriceRange, parseCatalogPrice } from '#shared/catalog-price'
 import { catalogSortValues } from '#shared/catalog-sort'
@@ -24,6 +26,7 @@ function stateKey(state: ReturnType<typeof normalizeRouteState>) {
 }
 
 export function useCatalogFilters() {
+  const log = getCatalogLogger()
   const route = useRoute()
   const router = useRouter()
   const initialState = normalizeRouteState(route.query)
@@ -83,7 +86,6 @@ export function useCatalogFilters() {
 
       const currentRevision = ++revision
       pendingReplace = pendingReplace
-        .catch(() => undefined)
         .then(async () => {
           const canUpdateCatalogUrl = !isDisposed && currentRevision === revision && route.path === '/' && isPriceRangeValid.value
           if (!canUpdateCatalogUrl) return
@@ -108,6 +110,10 @@ export function useCatalogFilters() {
           lastOwnState = stateKey(nextState)
           await router.replace({ query })
         })
+        .catch(() => {
+          lastOwnState = undefined
+          log?.warn(Catalog.UrlSyncFailed)
+        })
     },
     { flush: 'sync' },
   )
@@ -124,6 +130,7 @@ export function useCatalogFilters() {
   })
 
   function clear() {
+    log?.info(Catalog.FiltersCleared)
     search.value = ''
     sort.value = ''
     minPrice.value = undefined

@@ -1,6 +1,8 @@
 import { drizzle } from 'drizzle-orm/node-postgres'
 import * as schema from '../../database/schema.ts'
 import type { CatalogDatabase } from '../types/database'
+import { logServer } from './logger.ts'
+import { Database } from '../../shared/logger.ts'
 
 let database: CatalogDatabase | undefined
 
@@ -21,6 +23,7 @@ export function getDatabase() {
     })
     database.$client.on('error', () => {
       console.error('Unexpected error from an idle PostgreSQL client.')
+      void logServer.error(Database.IdleClientError)
     })
   }
 

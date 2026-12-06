@@ -14,6 +14,22 @@ jobs:
   validate:
     name: Validate
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: hirelocal
+          POSTGRES_PASSWORD: hirelocal
+          POSTGRES_DB: hirelocal
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U hirelocal -d hirelocal"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 15
+    env:
+      DATABASE_URL: postgresql://hirelocal:hirelocal@127.0.0.1:5432/hirelocal
     steps:
       - name: Check out repository
         uses: actions/checkout@v6
@@ -35,8 +51,14 @@ jobs:
       - name: Typecheck
         run: yarn typecheck
 
-      - name: Test
-        run: yarn test --run
+      - name: UI coverage
+        run: yarn test:coverage
+
+      - name: Prepare test database
+        run: yarn db:push && yarn db:seed
+
+      - name: Server coverage
+        run: yarn test:coverage:server
 
       - name: Build
         run: yarn build
