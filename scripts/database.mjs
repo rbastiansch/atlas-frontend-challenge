@@ -3,42 +3,42 @@ import { employees } from '../app/data/employees.ts'
 import { getDatabase } from '../server/utils/database.ts'
 import { employees as employeeTable } from '../database/schema.ts'
 
-const command = process.argv[2]
-const isSupportedCommand = command === 'init' || command === 'seed'
+async function run() {
+  const command = process.argv[2]
+  const isSupportedCommand = command === 'init' || command === 'seed'
 
-if (!isSupportedCommand) {
-  throw new Error('Usage: node scripts/database.mjs <init|seed>')
-}
+  if (!isSupportedCommand) {
+    throw new Error('Usage: node scripts/database.mjs <init|seed>')
+  }
 
-const db = getDatabase()
+  const db = getDatabase()
 
-try {
-  if (command === 'init') {
-    await db.execute(sql`CREATE EXTENSION IF NOT EXISTS unaccent`)
-    console.info('Database extension initialization completed.')
-  } else {
-    await db.transaction(async (tx) => {
-      for (const [catalogOrder, employee] of employees.entries()) {
-        await tx
-          .insert(employeeTable)
-          .values({ ...employee, catalogOrder })
-          .onConflictDoUpdate({
-            target: employeeTable.id,
-            set: {
-              name: employee.name,
-              profession: employee.profession,
-              profile_img: employee.profile_img,
-              price: employee.price,
-              description: employee.description,
-              services: [...employee.services],
-              catalogOrder,
-            },
-          })
-      }
+  try {
+    if (command === 'init') {
+      await db.execute(sql`CREATE EXTENSION IF NOT EXISTS unaccent`)
+      console.info('Database extension initialization completed.')
+      return
+    }
+
+    const rows = employees.map((employee, catalogOrder) => ({ ...employee, catalogOrder }))
+
+    await db.insert(employeeTable).values(rows).onConflictDoUpdate({
+      target: employeeTable.id,
+      set: {
+        name: sql`excluded.name`,
+        profession: sql`excluded.profession`,
+        profile_img: sql`excluded.profile_img`,
+        price: sql`excluded.price`,
+        description: sql`excluded.description`,
+        services: sql`excluded.services`,
+        catalogOrder: sql`excluded.catalog_order`,
+      },
     })
 
     console.info(`Seeded ${employees.length} employees.`)
+  } finally {
+    await db.$client.end()
   }
-} finally {
-  await db.$client.end()
 }
+
+await run()
