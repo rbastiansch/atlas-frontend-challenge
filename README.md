@@ -78,7 +78,7 @@ Usei TDD nas rotas da API e nos principais fluxos de busca e carregamento. Ao lo
   DATABASE_URL=postgresql://hirelocal:hirelocal@127.0.0.1:55432/hirelocal yarn test:coverage:server
   ```
 
-O GitHub Actions executa lint, checagem de tipos, as duas suítes com meta de 85% de cobertura e o build.
+Configurei uma [pipeline no GitHub Actions](.github/workflows/pr-validate.yml) para validar pull requests com lint, checagem de tipos, cobertura mínima de 85% nas suítes de interface e servidor e build da aplicação.
 
 ### Validação ao commitar
 
@@ -97,4 +97,4 @@ O PostHog registra ações no navegador, exceções, status da API e tempos no n
 
 ## Uso de IA
 
-Usei o Codex para gerar a interface inicial a partir de referências visuais. Configurei as validações de TypeScript e ESLint e usei a documentação oficial de Nuxt, Vue, Nuxt UI e das demais ferramentas para orientar a implementação.
+Escrevi prompts para orientar o Codex na geração da interface inicial a partir de referências visuais e usei a IA para discutir decisões de arquitetura e como implementá-las. Configurei as validações de TypeScript e ESLint e consultei a documentação oficial de Nuxt, Vue, Nuxt UI e das demais ferramentas ao longo da implementação.
