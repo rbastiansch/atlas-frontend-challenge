@@ -6,7 +6,7 @@ Catálogo de 1.000 profissionais autônomos fictícios. Consulte perfis, busque 
 
 ### Com Docker
 
-Você precisa de Docker Compose e Make.
+Você precisa do Docker Compose. Se tiver Make, use:
 
 ```sh
 cp .env.example .env
@@ -16,6 +16,17 @@ make up
 ```
 
 `make db-seed` aplica o esquema e insere ou atualiza os mesmos 1.000 perfis a cada execução. Use `make logs` para acompanhar os logs do app e `make down` para parar os contêineres.
+
+Sem Make, execute na raiz do repositório:
+
+```sh
+cp .env.example .env
+sh scripts/docker.sh init
+sh scripts/docker.sh db-seed
+sh scripts/docker.sh up
+```
+
+O script aceita os mesmos alvos do Makefile, incluindo `logs`, `down`, `test` e `test-coverage-server`. Use `sh scripts/docker.sh help` para listar todos.
 
 ### Sem Docker
 
@@ -35,16 +46,25 @@ Nos dois casos, abra [localhost:3000](http://localhost:3000).
 
 1. **Framework.** Escolhi Vue 3, Nuxt 4 e TypeScript para reunir componentes, rotas, renderização e uma API Nitro no mesmo projeto.
 2. **Dados e busca.** PostgreSQL e Drizzle executam busca que ignora acentos, filtro por preço, ordenação e paginação no banco. A API retorna até 12 perfis por vez. A busca, os filtros e a ordenação ficam na URL.
-3. **Usabilidade e desempenho.** Priorizei exibir o cabeçalho e os filtros sem esperar pela API. Seis skeletons antecipam o formato dos cards no primeiro carregamento e durante a paginação. A busca por texto usa debounce. O Nuxt Image otimiza as fotos do OCI e usa lazy loading nas imagens depois do primeiro card, reduzindo o volume inicial de imagens.
+3. **Usabilidade e desempenho.** Priorizei exibir o cabeçalho e os filtros sem esperar pela API. Doze skeletons antecipam o formato dos cards no primeiro carregamento e durante a paginação. A busca por texto usa debounce. O Nuxt Image otimiza as fotos do OCI e usa lazy loading nas imagens depois do primeiro card, reduzindo o volume inicial de imagens.
 4. **SEO.** A estrutura da página, os metadados e os perfis são renderizados no servidor. Os cards do catálogo chegam após a hidratação, então sua indexação depende de o buscador executar JavaScript.
 5. **Deploy.** Configurei o deploy na Vercel com PostgreSQL no Neon. A aplicação usa uma `DATABASE_URL` privada com pool de conexões. Os comandos de esquema e seed usam a conexão direta com o Neon.
 6. **Componentes.** Escolhi [Nuxt UI](https://ui.nuxt.com/docs/getting-started) pelo suporte à acessibilidade dos componentes baseados em Reka UI, incluindo navegação por teclado e gerenciamento de foco.
 
 ## Acessibilidade e documentação de componentes
 
-Adotei [WCAG 2.2 AA](https://www.w3.org/TR/WCAG22/) como meta de acessibilidade. O app tem controles com rótulos, navegação por teclado, foco visível, um link para ir direto ao conteúdo principal e anúncios de carregamento e resultados para leitores de tela.
+Adotei [WCAG 2.2 AA](https://www.w3.org/TR/WCAG22/) como meta de acessibilidade. O app tem controles com rótulos, navegação por teclado, foco visível, um link para ir direto ao conteúdo principal e anúncios de carregamento e resultados para leitores de tela. Testei manualmente a navegação na listagem e nos perfis com o VoiceOver.
 
-Com Node.js 26 e Yarn Classic, execute `yarn install --frozen-lockfile` e `yarn storybook`. Abra [localhost:6006](http://localhost:6006) para consultar os estados padrão, de carregamento, sem resultados e de erro. As convenções de componentes e layout estão nas [diretrizes de UI](docs/ui-guidelines.md).
+### Como rodar o Storybook
+
+Na raiz do repositório, com Node.js 26 e Yarn Classic, instale as dependências e inicie o Storybook:
+
+```sh
+yarn install --frozen-lockfile
+yarn storybook
+```
+
+Abra [localhost:6006](http://localhost:6006) para consultar os estados padrão, de carregamento, sem resultados e de erro. As convenções de componentes e layout estão nas [diretrizes de UI](docs/ui-guidelines.md).
 
 ## Testes e validação
 
@@ -59,6 +79,17 @@ Usei TDD nas rotas da API e nos principais fluxos de busca e carregamento. Ao lo
   ```
 
 O GitHub Actions executa lint, checagem de tipos, as duas suítes com meta de 85% de cobertura e o build.
+
+### Validação ao commitar
+
+Na raiz do repositório, com Node.js e Yarn disponíveis no host, instale as dependências e ative o hook do Git uma vez por clone:
+
+```sh
+yarn install --frozen-lockfile
+yarn lefthook install
+```
+
+O `pre-commit` executa `yarn lint`, `yarn typecheck` e `yarn test --run`. Se alguma validação falhar, o commit é bloqueado. Para rodar as mesmas verificações sem criar um commit, use `yarn lefthook run pre-commit`.
 
 ## Logs
 

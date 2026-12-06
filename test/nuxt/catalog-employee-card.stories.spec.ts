@@ -9,7 +9,10 @@ const { Default, InitialsFallback } = composeStories(stories)
 it('offers an accessible profile link that preserves catalog filters', async () => {
   await renderStory(Default)
 
-  const profileLink = screen.getByRole('link', { name: 'Ver perfil de Adriana Almeida' })
+  const profileLink = screen.getByRole('link', {
+    name: 'Ver perfil de Adriana Almeida',
+    description: /^Eletricista R\$\s100 por visita$/,
+  })
   const href = profileLink.getAttribute('href')
   expect(href).toBe('/employee/1?q=eletricista&minPrice=80&maxPrice=200')
 })

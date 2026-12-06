@@ -19,7 +19,7 @@ function createEmployees(count: number): Employee[] {
 }
 
 describe('employee catalog routes', () => {
-  it('shows the page and six skeletons before the first batch arrives', async () => {
+  it('shows the page and twelve skeletons before the first batch arrives', async () => {
     const items = createEmployees(12)
     const response = Promise.withResolvers<EmployeePage>()
     const firstPage = { items, total: 37, nextOffset: 12 }
@@ -36,7 +36,7 @@ describe('employee catalog routes', () => {
       expect(screen.getByRole('list', { name: 'Profissionais' })).toBeDefined()
       const results = screen.getByRole('region', { name: 'Resultados da busca' })
       expect(within(results).getByRole('status').textContent).toContain('Carregando profissionais...')
-      expect(within(main).queryAllByTestId(/^catalog-employee-skeleton-\d+$/)).toHaveLength(6)
+      expect(within(main).queryAllByTestId(/^catalog-employee-skeleton-\d+$/)).toHaveLength(12)
       expect(screen.queryAllByRole('article')).toHaveLength(0)
 
       response.resolve(firstPage)
