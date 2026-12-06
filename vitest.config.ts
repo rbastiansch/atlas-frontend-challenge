@@ -29,6 +29,10 @@ export default defineConfig({
           name: 'nuxt',
           include: ['test/nuxt/*.{test,spec}.ts'],
           environment: 'nuxt',
+          environmentOptions: {
+            nuxtRuntimeConfig: { public: { posthogKey: '', posthogHost: '' } },
+          },
+          setupFiles: ['test/nuxt/support/storybook.setup.ts'],
         },
       }),
     ],

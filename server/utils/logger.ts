@@ -1,5 +1,5 @@
 import { PostHog } from 'posthog-node'
-import { createLogger } from '../../shared/logger.ts'
+import { createLogger } from '#shared/logger'
 
 let posthog: PostHog | undefined
 

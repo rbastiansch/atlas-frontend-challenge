@@ -1,24 +1,12 @@
-# Nuxt Minimal Starter
+# HireLocal
 
-Look at the [Nuxt documentation](https://nuxt.com/docs/getting-started/introduction) to learn more.
+Catálogo de 1.000 profissionais autônomos fictícios. Consulte perfis, busque por nome ou profissão e filtre ou ordene por preço. Desenvolvido para o [desafio front-end da Atlas](docs/challenge.md).
 
-## Local development with Docker
+## Como rodar localmente
 
-With Docker Compose and Make installed, run `make init` to build the local Docker
-image. Then run `make up` and open `http://localhost:3000`. Edits to the local
-source reload in the dev server. Run `make logs` to follow its output and
-`make down` to stop it.
+### Com Docker
 
-Re-run `make init` after changing dependencies or the Dockerfile. If the app
-is running, run `make up` afterward to pick up the rebuilt image.
-
-Run `make test`, `make lint`, `make typecheck`, or `make build` from the
-repository root. Each command runs in Docker and can run without the dev server.
-The production build writes to `.output/` in the repository.
-
-## Local employee API
-
-Copy `.env.example` to `.env`, build the local app image, and prepare the catalog:
+Você precisa de Docker Compose e Make.
 
 ```sh
 cp .env.example .env
@@ -27,159 +15,55 @@ make db-seed
 make up
 ```
 
-`make db-seed` waits for PostgreSQL, pushes the Drizzle schema, and upserts the
-same 1,000 fictional employees by ID. Profiles use deterministic names, prices,
-services, and OCI photo URLs mapped to IDs. Use `make db-push` to prepare the local schema
-or `make db-up` to start only PostgreSQL. Compose reads `DATABASE_URL` from
-`.env` and connects to `db:5432` over its internal network. PostgreSQL data
-persists across `make down`.
+`make db-seed` aplica o esquema e insere ou atualiza os mesmos 1.000 perfis a cada execução. Use `make logs` para acompanhar os logs do app e `make down` para parar os contêineres.
 
-For commands that run directly on the host, use the published port `55432`.
-Set the host URL for that command only, since an exported `DATABASE_URL` takes
-precedence over `.env` in Compose. Keep the URL private on the server.
+### Sem Docker
 
-The app uses Drizzle with the `node-postgres` driver in both Docker and the Vercel
-Node.js runtime. On Vercel, set the private `DATABASE_URL` to the pooled Neon
-connection URL. Use the direct Neon URL when running the schema and seed commands.
+Você precisa de Node.js 26, Yarn Classic e PostgreSQL 17 em execução. Crie um banco local chamado `hirelocal` e use um usuário com permissão para criar tabelas e habilitar a extensão `unaccent`. Ajuste a URL às credenciais e à porta do seu banco.
 
 ```sh
-DATABASE_URL=postgresql://hirelocal:hirelocal@127.0.0.1:55432/hirelocal yarn test:server
-```
-
-Try the routes once the app is running:
-
-```sh
-curl 'http://localhost:3000/api/employees?q=eletricista&sort=price-asc&offset=0'
-curl 'http://localhost:3000/api/employees/1'
-```
-
-The list returns `items`, `total`, and `nextOffset` in pages of 12. The details
-route returns HTTP 404 for an unknown employee. The server suite uses Vitest to
-start Nitro and exercise the HTTP endpoints against the seeded database.
-
-## Code coverage
-
-Run `yarn test:coverage` for the Nuxt application. With the local PostgreSQL
-database seeded, run `yarn test:coverage:server` using the same local
-`DATABASE_URL` as `yarn test:server`. The server command collects coverage from
-the Nitro process started by the HTTP tests.
-
-Each command requires 85% coverage for lines, statements, functions, and
-branches. Both generate HTML and LCOV reports under `coverage/app/` or
-`coverage/server/`, respectively, even when a threshold fails.
-
-The pull request workflow runs both coverage commands with a seeded PostgreSQL
-service. To enforce the result before merge, require the **Validate** status
-check on the production branch in GitHub's branch protection settings.
-
-## Observability
-
-Set `NUXT_PUBLIC_POSTHOG_KEY` to the PostHog project token and
-`NUXT_PUBLIC_POSTHOG_HOST` to its ingestion host (for example,
-`https://us.i.posthog.com` or `https://eu.i.posthog.com`). Configure these as
-Vercel environment variables and redeploy. Telemetry is disabled without a
-project token or ingestion host.
-
-Filter logs by the `deployment.environment` resource attribute. When
-`VERCEL_ENV` is available, logs use its value.
-
-PostHog receives browser actions, API outcomes and unexpected browser/Nitro
-exceptions. Filter the Logs view by `hirelocal-browser` or `hirelocal-nitro`.
-Application log fields use route templates, status and duration. They exclude
-raw search terms, request bodies and database credentials. Browser autocapture
-and session replay are disabled.
-
-- `catalog.filters_changed` records the wait before sending the search, including
-  debounce. `catalog.search_completed` measures from the last filter change to
-  the Vue results update. `catalog.request` measures the browser request through
-  response parsing, and `catalog.request_failed` measures network failures.
-- `catalog.api.response` records when Nitro received and sent the response, the
-  total duration, and the database start offset and duration when a query ran.
-  Database timing includes connection checkout and the full query or transaction.
-
-## Setup
-
-For development outside Docker, use Node.js 26 and Yarn Classic. If you use
-nvm, run `nvm install` to select the version from `.nvmrc`.
-
-Make sure to install dependencies:
-
-```bash
-# npm
-npm install
-
-# pnpm
-pnpm install
-
-# yarn
-yarn install
-
-# bun
-bun install
-```
-
-## Development Server
-
-Start the development server on `http://localhost:3000`:
-
-```bash
-# npm
-npm run dev
-
-# pnpm
-pnpm dev
-
-# yarn
+yarn install --frozen-lockfile
+export DATABASE_URL='postgresql://USUARIO:SENHA@127.0.0.1:5432/hirelocal'
+yarn db:push
+yarn db:seed
 yarn dev
-
-# bun
-bun run dev
 ```
 
-## Production
+Nos dois casos, abra [localhost:3000](http://localhost:3000).
 
-Build the application for production:
+## Decisões de arquitetura
 
-```bash
-# npm
-npm run build
+1. **Framework.** Escolhi Vue 3, Nuxt 4 e TypeScript para reunir componentes, rotas, renderização e uma API Nitro no mesmo projeto.
+2. **Dados e busca.** PostgreSQL e Drizzle executam busca que ignora acentos, filtro por preço, ordenação e paginação no banco. A API retorna até 12 perfis por vez. A busca, os filtros e a ordenação ficam na URL.
+3. **Usabilidade e desempenho.** Priorizei exibir o cabeçalho e os filtros sem esperar pela API. Seis skeletons antecipam o formato dos cards no primeiro carregamento e durante a paginação. A busca por texto usa debounce. O Nuxt Image otimiza as fotos do OCI e usa lazy loading nas imagens depois do primeiro card, reduzindo o volume inicial de imagens.
+4. **SEO.** A estrutura da página, os metadados e os perfis são renderizados no servidor. Os cards do catálogo chegam após a hidratação, então sua indexação depende de o buscador executar JavaScript.
+5. **Deploy.** Configurei o deploy na Vercel com PostgreSQL no Neon. A aplicação usa uma `DATABASE_URL` privada com pool de conexões. Os comandos de esquema e seed usam a conexão direta com o Neon.
+6. **Componentes.** Escolhi [Nuxt UI](https://ui.nuxt.com/docs/getting-started) pelo suporte à acessibilidade dos componentes baseados em Reka UI, incluindo navegação por teclado e gerenciamento de foco.
 
-# pnpm
-pnpm build
+## Acessibilidade e documentação de componentes
 
-# yarn
-yarn build
+Adotei [WCAG 2.2 AA](https://www.w3.org/TR/WCAG22/) como meta de acessibilidade. O app tem controles com rótulos, navegação por teclado, foco visível, um link para ir direto ao conteúdo principal e anúncios de carregamento e resultados para leitores de tela.
 
-# bun
-bun run build
-```
+Com Node.js 26 e Yarn Classic, execute `yarn install --frozen-lockfile` e `yarn storybook`. Abra [localhost:6006](http://localhost:6006) para consultar os estados padrão, de carregamento, sem resultados e de erro. As convenções de componentes e layout estão nas [diretrizes de UI](docs/ui-guidelines.md).
 
-Locally preview production build:
+## Testes e validação
 
-```bash
-# npm
-npm run preview
+Usei TDD nas rotas da API e nos principais fluxos de busca e carregamento. Ao longo do desenvolvimento, acrescentei testes unitários, de regressão e de componentes. Os testes de interface usam Testing Library e reutilizam histórias do Storybook para simular ações do usuário, como digitar uma busca, ordenar pelo teclado, limpar filtros e tentar novamente. Uso `data-test-id` únicos para identificar ações específicas e papéis e nomes acessíveis para verificar o que a interface oferece ao usuário.
 
-# pnpm
-pnpm preview
+- No Docker, use `make test`, `make lint`, `make typecheck` e `make build`.
+- Para medir a cobertura no Docker, use `make test-coverage` para o app e `make test-coverage-server` para o Nitro. Execute `make db-seed` antes da primeira medição do Nitro.
+- Fora do Docker, rode `yarn test:coverage` para o app. Para o Nitro, use a `DATABASE_URL` do banco local populado. Se estiver usando o banco do Docker pelo host, a porta é `55432`.
 
-# yarn
-yarn preview
+  ```sh
+  DATABASE_URL=postgresql://hirelocal:hirelocal@127.0.0.1:55432/hirelocal yarn test:coverage:server
+  ```
 
-# bun
-bun run preview
-```
+O GitHub Actions executa lint, checagem de tipos, as duas suítes com meta de 85% de cobertura e o build.
 
-Check out the [deployment documentation](https://nuxt.com/docs/getting-started/deployment) for more information.
+## Logs
 
-## Accessibility and performance
+O PostHog registra ações no navegador, exceções, status da API e tempos no navegador, no Nitro e no PostgreSQL. Os eventos estruturados omitem o texto das buscas e as credenciais. Para ativar a telemetria, preencha `NUXT_PUBLIC_POSTHOG_KEY` e `NUXT_PUBLIC_POSTHOG_HOST`. Na Vercel, os logs recebem o valor de `VERCEL_ENV` quando disponível.
 
-The catalog and profile render route-specific titles and descriptions on the server.
-The keyboard skip link targets the main content, and the catalog exposes the cards
-as a list with a separate status for the result count.
+## Uso de IA
 
-The first catalog batch is rendered on the server and reused during hydration.
-Later batches load as users scroll, and text searches are debounced. Nuxt Image
-serves profile photos in fixed 80 × 80 slots with 1× and 2× densities. The first
-catalog photo and the profile photo load eagerly. Remaining catalog photos use
-native lazy loading.
+Usei o Codex para gerar a interface inicial a partir de referências visuais. Configurei as validações de TypeScript e ESLint e usei a documentação oficial de Nuxt, Vue, Nuxt UI e das demais ferramentas para orientar a implementação.

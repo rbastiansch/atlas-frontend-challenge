@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm'
-import { employees } from '../app/data/employees.ts'
-import { getDatabase } from '../server/utils/database.ts'
-import { employees as employeeTable } from '../database/schema.ts'
+import { employees } from '#project/app/data/employees'
+import { getDatabase } from '#project/server/utils/database'
+import { employees as employeeTable } from '#project/database/schema'
 
 async function run() {
   const command = process.argv[2]

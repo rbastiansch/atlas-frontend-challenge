@@ -18,7 +18,7 @@
       role="alert"
     >
       <p>Não foi possível carregar os profissionais.</p>
-      <CommonButton class="mt-3" @click="retryFirstPage">
+      <CommonButton data-test-id="catalog-retry-search" class="mt-3" @click="retryFirstPage">
         Tentar novamente
       </CommonButton>
     </div>
@@ -32,7 +32,7 @@
     </div>
 
     <ul
-      v-if="employees.length"
+      v-if="employees.length || showSkeletons"
       role="list"
       aria-label="Profissionais"
       class="mt-5 grid grid-cols-1 gap-5 sm:gap-6 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4"
@@ -45,6 +45,15 @@
           :query="detailQuery"
           :loading="index === 0 ? 'eager' : 'lazy'"
         />
+      </li>
+      <li
+        v-for="placeholder in (showSkeletons ? skeletonCount : 0)"
+        :key="`skeleton-${placeholder}`"
+        aria-hidden="true"
+        :data-test-id="`catalog-employee-skeleton-${placeholder}`"
+        class="min-w-0"
+      >
+        <CatalogEmployeeSkeleton />
       </li>
     </ul>
 
@@ -60,7 +69,7 @@
     </p>
     <div v-if="paginationError" class="mt-5 text-center" role="alert">
       <p>Não foi possível carregar mais profissionais.</p>
-      <CommonButton class="mt-2" @click="retryNextPage">
+      <CommonButton data-test-id="catalog-retry-pagination" class="mt-2" @click="retryNextPage">
         Tentar novamente
       </CommonButton>
     </div>
@@ -86,4 +95,6 @@ const props = defineProps<{
 }>()
 
 const showEmptyState = computed(() => !props.isLoading && !props.firstPageError && props.employees.length === 0)
+const showSkeletons = computed(() => (props.isLoading && props.employees.length === 0) || props.isLoadingNext)
+const skeletonCount = 6
 </script>

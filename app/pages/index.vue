@@ -15,17 +15,12 @@
           @clear="clear"
         />
 
-        <CatalogResults
-          :employees="employees"
-          :total="total"
-          :is-loading="isLoading"
-          :is-loading-next="isLoadingNext"
-          :first-page-error="firstPageError"
-          :pagination-error="paginationError"
+        <CatalogListing
+          :search="search"
+          :sort="sort"
+          :min-price="minPrice"
+          :max-price="maxPrice"
           :detail-query="detailQuery"
-          :set-sentinel="setSentinel"
-          :retry-first-page="retryFirstPage"
-          :retry-next-page="retryNextPage"
         />
       </div>
     </section>
@@ -34,24 +29,12 @@
 
 <script setup lang="ts">
 import { useCatalogFilters } from '~/composables/useCatalogFilters'
-import { useCatalogEmployees } from '~/composables/useCatalogEmployees'
 useSeoMeta({
   title: 'Catálogo de profissionais | HireLocal',
   description: 'Encontre profissionais perto de você. Busque por nome ou profissão, filtre por preço e confira os serviços de cada profissional.',
 })
 
 const { search, sort, minPrice, maxPrice, isPriceRangeValid, isActive, detailQuery, clear } = useCatalogFilters()
-const {
-  employees,
-  total,
-  isLoading,
-  isLoadingNext,
-  firstPageError,
-  paginationError,
-  setSentinel,
-  retryFirstPage,
-  retryNextPage,
-} = await useCatalogEmployees({ search, sort, minPrice, maxPrice })
 </script>
 
 <style scoped>

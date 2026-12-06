@@ -1,9 +1,9 @@
 import { and, asc, count, desc, eq, gte, lte, or, sql } from 'drizzle-orm'
 import { isNil } from 'ramda'
-import { employees } from '../../database/schema'
+import { employees } from '#project/database/schema'
 import { getDatabase } from './database'
 
-export const EMPLOYEE_PAGE_SIZE = 12
+const EMPLOYEE_PAGE_SIZE = 12
 
 const employeeProjection = {
   id: employees.id,

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { registerEndpoint, renderSuspended } from '@nuxt/test-utils/runtime'
-import { fireEvent, screen } from '@testing-library/vue'
+import { fireEvent, screen, within } from '@testing-library/vue'
 import App from '~/app.vue'
-import type { Employee } from '#shared/types/employee'
+import type { Employee, EmployeePage } from '#shared/types/employee'
 
 const profileImage = 'https://objectstorage.sa-saopaulo-1.oraclecloud.com/n/grybxo6bwnmn/b/bucket-lingoloop/o/ai-mocks/000001.jpg'
 
@@ -19,22 +19,29 @@ function createEmployees(count: number): Employee[] {
 }
 
 describe('employee catalog routes', () => {
-  it('shows the first batch of employees on the home page', async () => {
+  it('shows the page and six skeletons before the first batch arrives', async () => {
     const items = createEmployees(12)
-    const unregister = registerEndpoint('/api/employees', () => ({
-      items,
-      total: 37,
-      nextOffset: 12,
-    }))
+    const response = Promise.withResolvers<EmployeePage>()
+    const firstPage = { items, total: 37, nextOffset: 12 }
+    const unregister = registerEndpoint('/api/employees', () => response.promise)
 
     try {
       await renderSuspended(App, { route: '/' })
 
       expect(screen.getByRole('link', { name: 'HireLocal' })).toBeDefined()
+      expect(screen.getByRole('searchbox', { name: 'Buscar por nome ou profissão' })).toBeDefined()
       const main = screen.getByRole('main')
       expect(screen.getByRole('link', { name: 'Ir para o conteúdo principal' }).getAttribute('href'))
         .toBe(`#${main.id}`)
       expect(screen.getByRole('list', { name: 'Profissionais' })).toBeDefined()
+      const results = screen.getByRole('region', { name: 'Resultados da busca' })
+      expect(within(results).getByRole('status').textContent).toContain('Carregando profissionais...')
+      expect(within(main).queryAllByTestId(/^catalog-employee-skeleton-\d+$/)).toHaveLength(6)
+      expect(screen.queryAllByRole('article')).toHaveLength(0)
+
+      response.resolve(firstPage)
+      expect(await screen.findByRole('heading', { name: 'Profissional 12' })).toBeDefined()
+      expect(within(main).queryAllByTestId(/^catalog-employee-skeleton-\d+$/)).toHaveLength(0)
       expect(screen.getAllByRole('listitem')).toHaveLength(12)
       expect(screen.getAllByRole('article')).toHaveLength(12)
       expect(screen.getAllByAltText('').map(photo => photo.getAttribute('loading')))
@@ -44,6 +51,7 @@ describe('employee catalog routes', () => {
       expect(screen.getByRole('heading', { name: 'Profissional 12' })).toBeDefined()
     }
     finally {
+      response.resolve(firstPage)
       unregister()
     }
   })

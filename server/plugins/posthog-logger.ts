@@ -3,8 +3,8 @@ import type { H3Event } from 'h3'
 import { randomUUID } from 'node:crypto'
 import { Catalog, LogLevel, Nitro, elapsedMs, safeException } from '#shared/logger'
 import type { LogAttributes } from '#shared/logger'
-import { getPostHogServer, logServer } from '../utils/logger'
-import { catalogRequestTimings } from '../utils/catalog-request-timing'
+import { getPostHogServer, logServer } from '#project/server/utils/logger'
+import { catalogRequestTimings } from '#project/server/utils/catalog-request-timing'
 
 export default defineNitroPlugin((nitro) => {
   const client = getPostHogServer()

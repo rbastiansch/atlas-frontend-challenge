@@ -28,7 +28,7 @@ it('shows the empty state when the API returns no employees', async () => {
   try {
     await renderSuspended(App, { route: '/' })
 
-    expect(screen.getByText('0 profissionais encontrados')).toBeDefined()
+    expect(await screen.findByText('0 profissionais encontrados')).toBeDefined()
     expect(screen.getByText('Nenhum profissional encontrado')).toBeDefined()
     expect(screen.queryAllByRole('article')).toHaveLength(0)
   }
@@ -42,6 +42,7 @@ it('keeps the first page after a failed next-page request and retries it', async
   let requestCount = 0
   let triggerIntersection: (() => void) | undefined
   let observedTarget: Element | undefined
+  const nextPage = Promise.withResolvers<undefined>()
   vi.stubGlobal('IntersectionObserver', class {
     constructor(callback: (entries: Pick<IntersectionObserverEntry, 'isIntersecting'>[]) => void) {
       triggerIntersection = () => callback([{ isIntersecting: true }])
@@ -53,10 +54,11 @@ it('keeps the first page after a failed next-page request and retries it', async
     disconnect() {}
   })
 
-  const unregister = registerEndpoint('/api/employees', () => {
+  const unregister = registerEndpoint('/api/employees', async () => {
     requestCount += 1
 
     if (requestCount === 2) {
+      await nextPage.promise
       throw createError({ statusCode: 500, statusMessage: 'Falha temporária' })
     }
 
@@ -70,18 +72,25 @@ it('keeps the first page after a failed next-page request and retries it', async
   try {
     await renderSuspended(App, { route: '/' })
 
-    expect(screen.getAllByRole('article')).toHaveLength(12)
-    expect(observedTarget?.getAttribute('data-test-id')).toBe('catalog-sentinel')
+    expect(await screen.findAllByRole('article')).toHaveLength(12)
+    await waitFor(() => expect(observedTarget?.getAttribute('data-test-id')).toBe('catalog-sentinel'))
     triggerIntersection?.()
 
+    const list = screen.getByRole('list', { name: 'Profissionais' })
+    await waitFor(() => expect(within(list).queryAllByTestId(/^catalog-employee-skeleton-\d+$/)).toHaveLength(6))
+    expect(within(list).getAllByRole('article')).toHaveLength(12)
+    nextPage.resolve(undefined)
+
     await waitFor(() => expect(screen.getByRole('alert')).toBeDefined())
+    expect(within(list).queryAllByTestId(/^catalog-employee-skeleton-\d+$/)).toHaveLength(0)
     expect(screen.getAllByRole('article')).toHaveLength(12)
 
-    await fireEvent.click(screen.getByRole('button', { name: 'Tentar novamente' }))
+    await fireEvent.click(screen.getByTestId('catalog-retry-pagination'))
     await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(24))
     expect(screen.queryByRole('alert')).toBeNull()
   }
   finally {
+    nextPage.resolve(undefined)
     unregister()
     vi.unstubAllGlobals()
   }
@@ -117,7 +126,7 @@ it('debounces text search and keeps results during loading and clears them if a 
   try {
     await renderSuspended(App, { route: '/' })
     const header = screen.getByRole('banner')
-    const initialCard = screen.getByRole('article')
+    const initialCard = await screen.findByRole('article')
     const searchbox = screen.getByRole('searchbox', { name: 'Buscar por nome ou profissão' })
 
     await fireEvent.update(searchbox, 'ele')
@@ -154,7 +163,7 @@ it('debounces text search and keeps results during loading and clears them if a 
     expect(screen.queryByText('Nenhum profissional encontrado')).toBeNull()
 
     failPlumberSearch = false
-    await fireEvent.click(within(error).getByRole('button', { name: 'Tentar novamente' }))
+    await fireEvent.click(within(error).getByTestId('catalog-retry-search'))
     expect(await screen.findByRole('heading', { name: 'Profissional 31' })).toBeDefined()
     expect(screen.queryByRole('alert')).toBeNull()
     expect(requests.at(-1)?.searchParams.get('q')).toBe('encanador')

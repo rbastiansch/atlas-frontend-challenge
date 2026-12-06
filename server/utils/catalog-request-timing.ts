@@ -1,5 +1,5 @@
 import type { H3Event } from 'h3'
-import { elapsedMs } from '../../shared/logger'
+import { elapsedMs } from '#shared/logger'
 
 type CatalogRequestTiming = {
   route: string

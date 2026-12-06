@@ -1,6 +1,6 @@
 import { createSelectSchema } from 'drizzle-zod'
 import { z } from 'zod'
-import { employees } from '../../database/schema'
+import { employees } from '#project/database/schema'
 
 export const employeeSchema = createSelectSchema(employees).omit({ catalogOrder: true })
 

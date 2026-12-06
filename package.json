@@ -2,6 +2,10 @@
   "name": "atlas-frontend-challenge",
   "type": "module",
   "private": true,
+  "imports": {
+    "#project/*": "./*.ts",
+    "#shared/*": "./shared/*.ts"
+  },
   "scripts": {
     "db:push": "drizzle-kit push && node scripts/database.mjs init",
     "db:seed": "node scripts/database.mjs seed",
@@ -12,11 +16,13 @@
     "postinstall": "nuxt prepare",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "typecheck": "nuxt typecheck && tsc --noEmit -p tsconfig.tools.json",
+    "typecheck": "nuxt typecheck && tsc --noEmit -p tsconfig.tools.json && vue-tsc --noEmit -p .storybook/tsconfig.json",
     "test": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:coverage:server": "c8 yarn test:server",
-    "test:server": "vitest run --config vitest.server.config.ts"
+    "test:server": "vitest run --config vitest.server.config.ts",
+    "storybook": "NUXT_IMAGE_PROVIDER=none storybook dev -p 6006 --host 127.0.0.1 --disable-telemetry",
+    "build:storybook": "NUXT_IMAGE_PROVIDER=none storybook build --disable-telemetry"
   },
   "dependencies": {
     "@iconify-json/lucide": "^1.2.163",
@@ -40,6 +46,9 @@
     "@nuxt/devtools": "^4.3.0",
     "@nuxt/eslint": "^1.17.0",
     "@nuxt/test-utils": "^4.4.0",
+    "@storybook-vue/nuxt": "^11.0.0",
+    "@storybook/addon-docs": "^11.0.2",
+    "@storybook/vue3": "^11.0.2",
     "@types/pg": "^8.23.1",
     "@types/ramda": "^0.32.0",
     "@vitest/coverage-v8": "5.1.2",
@@ -50,6 +59,7 @@
     "eslint-plugin-vue": "^10.10.0",
     "happy-dom": "^21.0.4",
     "lefthook": "^2.1.10",
+    "storybook": "^11.0.2",
     "typescript": "^6.0.0",
     "vitest": "^5.1.2",
     "vue-eslint-parser": "^10.4.0",

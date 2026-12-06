@@ -1,6 +1,6 @@
 import { is } from 'ramda'
 import type { LocationQuery } from 'vue-router'
-import type { CatalogQuery } from '~/types/catalog'
+import type { CatalogQuery } from '#project/app/types/catalog'
 import { isValidCatalogPriceRange, parseCatalogPrice } from '#shared/catalog-price'
 
 export function getCatalogQuery(query: LocationQuery): CatalogQuery {

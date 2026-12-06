@@ -2,9 +2,9 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { setup, url } from '@nuxt/test-utils/e2e'
 import { z } from 'zod'
-import { employees } from '../../app/data/employees'
-import { employeePageSchema, employeeSchema } from '../../shared/schemas/employee'
-import type { Employee } from '../../shared/types/employee'
+import { employees } from '#project/app/data/employees'
+import { employeePageSchema, employeeSchema } from '#shared/schemas/employee'
+import type { Employee } from '#shared/types/employee'
 
 async function getResponse(path: string) {
   const response = await fetch(url(path), {
@@ -150,6 +150,12 @@ describe('employees HTTP API', async () => {
     expect(detail.response.status).toBe(200)
     expect(detail.body).toEqual(employees.find(employee => employee.id === '1000'))
     expect(missing.status).toBe(404)
+  })
+
+  it('returns 404 for a blank profile ID', async () => {
+    const response = await getResponse('/api/employees/%20')
+
+    expect(response.status).toBe(404)
   })
 
   it.each([

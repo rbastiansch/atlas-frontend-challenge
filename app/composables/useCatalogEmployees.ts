@@ -8,7 +8,7 @@ import type { LogAttributes } from '#shared/logger'
 import { Catalog, elapsedMs } from '#shared/logger'
 import { getCatalogLogger } from '~/utils/catalog-logger'
 
-export async function useCatalogEmployees({ search, sort, minPrice, maxPrice }: CatalogFilterRefs) {
+export function useCatalogEmployees({ search, sort, minPrice, maxPrice }: CatalogFilterRefs) {
   const log = getCatalogLogger()
   const employees = ref<Employee[]>([])
   const total = ref<number | null>(null)
@@ -115,6 +115,7 @@ export async function useCatalogEmployees({ search, sort, minPrice, maxPrice }: 
         log?.warn(Catalog.InvalidPriceRange)
         return
       }
+      isLoading.value = employees.value.length === 0
 
       const changes = {
         search_changed: query !== previousQuery,
@@ -175,18 +176,25 @@ export async function useCatalogEmployees({ search, sort, minPrice, maxPrice }: 
     observer?.disconnect()
   })
 
-  const { data: initialPage, error: initialFetchError } = await useAsyncData(
-    `catalog-initial-page:${JSON.stringify([search.value.trim(), sort.value, minPrice.value, maxPrice.value])}`,
-    () => fetchEmployees(search.value, sort.value, 0, minPrice.value, maxPrice.value),
+  const initialSearch = search.value.trim()
+  const initialSort = sort.value
+  const initialMinPrice = minPrice.value
+  const initialMaxPrice = maxPrice.value
+  const { data: initialPage, status } = useLazyAsyncData(
+    `catalog-initial-page:${JSON.stringify([initialSearch, initialSort, initialMinPrice, initialMaxPrice])}`,
+    () => fetchEmployees(initialSearch, initialSort, 0, initialMinPrice, initialMaxPrice),
+    { server: false },
   )
 
-  if (requestVersion === 0) {
+  watch(status, (state) => {
+    if (requestVersion !== 0 || state === 'idle' || state === 'pending') return
+
     employees.value = initialPage.value?.items ?? []
     total.value = initialPage.value?.total ?? null
     nextOffset.value = initialPage.value?.nextOffset ?? null
-    firstPageError.value = Boolean(initialFetchError.value)
+    firstPageError.value = state === 'error'
     isLoading.value = false
-  }
+  }, { immediate: true })
 
   return {
     employees,

@@ -77,6 +77,7 @@
 
   <div v-if="isActive" class="mt-3 flex min-h-11 items-center justify-end gap-3">
     <CommonButton
+      data-test-id="catalog-clear-filters"
       variant="link"
       class="!px-0 !py-0 text-sm"
       @click="emit('clear')"

@@ -1,11 +1,14 @@
 import { createError, defineEventHandler, getRouterParam } from 'h3'
+import { z } from 'zod'
 import { employeeSchema } from '#shared/schemas/employee'
-import { getEmployee } from '../../utils/employees'
-import { measureCatalogDatabase } from '../../utils/catalog-request-timing'
+import { getEmployee } from '#project/server/utils/employees'
+import { measureCatalogDatabase } from '#project/server/utils/catalog-request-timing'
+
+const employeeIdSchema = z.string().regex(/\S/)
 
 export default defineEventHandler(async (event) => {
-  const id = getRouterParam(event, 'id')
-  const employee = id === undefined ? undefined : await measureCatalogDatabase(event, () => getEmployee(id))
+  const id = employeeIdSchema.safeParse(getRouterParam(event, 'id', { decode: true }))
+  const employee = id.success ? await measureCatalogDatabase(event, () => getEmployee(id.data)) : undefined
 
   if (!employee) {
     throw createError({ statusCode: 404, statusMessage: 'Employee not found' })

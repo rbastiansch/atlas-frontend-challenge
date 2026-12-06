@@ -1,6 +1,6 @@
 import { z } from 'zod'
-import { isValidCatalogPriceRange, parseCatalogPrice } from '../catalog-price'
-import { catalogSortValues } from '../catalog-sort'
+import { isValidCatalogPriceRange, parseCatalogPrice } from '#shared/catalog-price'
+import { catalogSortValues } from '#shared/catalog-sort'
 
 const catalogSortSchema = z.enum(catalogSortValues)
 

@@ -1,7 +1,6 @@
 <template>
-  <CommonCard
+  <CatalogCardFrame
     as="article"
-    class="catalog-employee-card flex flex-col items-center !px-5 !pb-5 !pt-12 text-center border-b-primary sm:!pt-14"
     :aria-labelledby="`employee-${employee.id}-name`"
   >
     <CommonAvatar
@@ -45,7 +44,7 @@
         <path stroke-linecap="round" stroke-linejoin="round" d="M3.5 10h12m-5-5 5 5-5 5" />
       </svg>
     </CommonButton>
-  </CommonCard>
+  </CatalogCardFrame>
 </template>
 
 <script setup lang="ts">
@@ -66,11 +65,6 @@ const profileTo = computed(() => ({
 </script>
 
 <style scoped>
-.catalog-employee-card {
-  min-height: 430px;
-  border-bottom-width: 5px;
-}
-
 .catalog-employee-card__avatar {
   width: 80px;
   height: 80px;
@@ -81,9 +75,4 @@ const profileTo = computed(() => ({
   height: 20px;
 }
 
-@media (min-width: 640px) {
-  .catalog-employee-card {
-    min-height: 450px;
-  }
-}
 </style>
