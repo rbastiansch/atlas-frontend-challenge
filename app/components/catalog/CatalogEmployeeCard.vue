@@ -24,13 +24,13 @@
       >
         {{ employee.name }}
       </h2>
-      <p class="mt-2 text-base text-slate-600 sm:text-lg">
+      <p :id="`employee-${employee.id}-profession`" class="mt-2 text-base text-slate-600 sm:text-lg">
         {{ employee.profession }}
       </p>
     </div>
 
     <div class="mt-12 w-full">
-      <CommonPrice :price="employee.price" />
+      <CommonPrice :id="`employee-${employee.id}-price`" :price="employee.price" />
     </div>
 
     <CommonButton
@@ -38,6 +38,7 @@
       variant="link"
       class="!mt-auto !gap-2 !px-4 !pt-6 font-semibold"
       :aria-label="`Ver perfil de ${employee.name}`"
+      :aria-describedby="`employee-${employee.id}-profession employee-${employee.id}-price`"
     >
       Ver perfil
       <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" class="catalog-employee-card__link-icon" stroke="currentColor" stroke-width="1.8">
