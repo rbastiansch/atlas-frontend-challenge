@@ -28,7 +28,7 @@ it('announces first-page loading without exposing placeholders as employees', as
   const results = screen.getByRole('region', { name: 'Resultados da busca' })
   const list = within(results).getByRole('list', { name: 'Profissionais' })
   expect(list.getAttribute('aria-busy')).toBe('true')
-  expect(within(list).getAllByTestId(/^catalog-employee-skeleton-\d+$/)).toHaveLength(6)
+  expect(within(list).getAllByTestId(/^catalog-employee-skeleton-\d+$/)).toHaveLength(12)
   expect(within(list).queryAllByRole('listitem')).toHaveLength(0)
   expect(within(results).getByRole('status').textContent).toContain('Carregando profissionais')
 })
@@ -39,7 +39,7 @@ it('keeps employee cards available while the next page is pending', async () => 
   const results = screen.getByRole('region', { name: 'Resultados da busca' })
   const list = within(results).getByRole('list', { name: 'Profissionais' })
   expect(within(list).queryAllByRole('article').length).toBeGreaterThan(0)
-  expect(within(list).getAllByTestId(/^catalog-employee-skeleton-\d+$/)).toHaveLength(6)
+  expect(within(list).getAllByTestId(/^catalog-employee-skeleton-\d+$/)).toHaveLength(12)
   expect(within(results).getByRole('status').textContent).toContain('Carregando mais profissionais')
 })
 

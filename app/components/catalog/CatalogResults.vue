@@ -96,5 +96,5 @@ const props = defineProps<{
 
 const showEmptyState = computed(() => !props.isLoading && !props.firstPageError && props.employees.length === 0)
 const showSkeletons = computed(() => (props.isLoading && props.employees.length === 0) || props.isLoadingNext)
-const skeletonCount = 6
+const skeletonCount = 12
 </script>

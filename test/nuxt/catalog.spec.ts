@@ -77,7 +77,7 @@ it('keeps the first page after a failed next-page request and retries it', async
     triggerIntersection?.()
 
     const list = screen.getByRole('list', { name: 'Profissionais' })
-    await waitFor(() => expect(within(list).queryAllByTestId(/^catalog-employee-skeleton-\d+$/)).toHaveLength(6))
+    await waitFor(() => expect(within(list).queryAllByTestId(/^catalog-employee-skeleton-\d+$/)).toHaveLength(12))
     expect(within(list).getAllByRole('article')).toHaveLength(12)
     nextPage.resolve(undefined)
 
