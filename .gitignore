@@ -3,8 +3,11 @@
 .data
 .nuxt
 .nitro
+.vercel
 .cache
 dist
+coverage
+storybook-static
 
 # Node dependencies
 node_modules
@@ -22,3 +25,5 @@ logs
 .env
 .env.*
 !.env.example
+
+docs/implementation-plan.md
