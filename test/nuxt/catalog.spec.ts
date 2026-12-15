@@ -96,7 +96,7 @@ it('keeps the first page after a failed next-page request and retries it', async
   }
 })
 
-it('debounces text search and keeps results during loading and clears them if a new search fails', async () => {
+it('debounces text search and replaces previous results with skeletons during loading', async () => {
   clearNuxtData(key => key.startsWith('catalog-initial-page:'))
   let requestCount = 0
   const requests: URL[] = []
@@ -126,7 +126,7 @@ it('debounces text search and keeps results during loading and clears them if a 
   try {
     await renderSuspended(App, { route: '/' })
     const header = screen.getByRole('banner')
-    const initialCard = await screen.findByRole('article')
+    await screen.findByRole('heading', { name: 'Profissional 1' })
     const searchbox = screen.getByRole('searchbox', { name: 'Buscar por nome ou profissão' })
 
     await fireEvent.update(searchbox, 'ele')
@@ -141,8 +141,9 @@ it('debounces text search and keeps results during loading and clears them if a 
     expect(screen.getAllByText('Carregando profissionais...')).toHaveLength(1)
     expect(within(screen.getByRole('search', { name: 'Buscar profissionais' })).queryByRole('status')).toBeNull()
     expect(screen.getByRole('banner')).toBe(header)
-    expect(screen.getByRole('article')).toBe(initialCard)
-    expect(screen.getByText('1 profissionais encontrados')).toBeDefined()
+    expect(within(results).queryByRole('article')).toBeNull()
+    expect(within(results).queryByText('1 profissionais encontrados')).toBeNull()
+    expect(within(results).getAllByTestId(/^catalog-employee-skeleton-\d+$/)).toHaveLength(12)
 
     resolveSearch?.({
       items: createEmployees(20, 1),
@@ -150,6 +151,7 @@ it('debounces text search and keeps results during loading and clears them if a 
       nextOffset: null,
     })
     expect(await screen.findByRole('heading', { name: 'Profissional 21' })).toBeDefined()
+    expect(within(results).queryAllByTestId(/^catalog-employee-skeleton-\d+$/)).toHaveLength(0)
     expect(screen.getByText('5 profissionais encontrados')).toBeDefined()
     expect(screen.queryByRole('heading', { name: 'Profissional 1' })).toBeNull()
     expect(requests).toHaveLength(2)

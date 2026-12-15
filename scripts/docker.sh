@@ -31,7 +31,8 @@ case "${1:-help}" in
   init) compose build app ;;
   up)
     check_image
-    compose up --no-build --detach --renew-anon-volumes app
+    db_up
+    compose up --no-build --detach app
     ;;
   down) compose down ;;
   logs) compose logs --follow app ;;

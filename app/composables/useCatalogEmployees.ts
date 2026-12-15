@@ -27,6 +27,8 @@ export function useCatalogEmployees({ search, sort, minPrice, maxPrice }: Catalo
   let requestVersion = 0
 
   async function fetchFirstPage(version: number) {
+    employees.value = []
+    total.value = null
     isLoading.value = true
     firstPageError.value = false
 
@@ -39,11 +41,7 @@ export function useCatalogEmployees({ search, sort, minPrice, maxPrice }: Catalo
       total.value = result.total
       nextOffset.value = result.nextOffset
     } catch {
-      if (version === requestVersion) {
-        employees.value = []
-        total.value = null
-        firstPageError.value = true
-      }
+      if (version === requestVersion) firstPageError.value = true
     } finally {
       if (version === requestVersion) isLoading.value = false
     }

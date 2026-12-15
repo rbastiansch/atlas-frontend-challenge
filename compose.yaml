@@ -12,7 +12,11 @@ services:
       NUXT_PUBLIC_POSTHOG_HOST: "${NUXT_PUBLIC_POSTHOG_HOST:-}"
     volumes:
       - .:/app
-      - /app/node_modules
+      - type: volume
+        source: node-modules
+        target: /app/node_modules
+        volume:
+          nocopy: true
       - /app/.nuxt
   db:
     image: postgres:17
@@ -31,4 +35,5 @@ services:
       retries: 15
 
 volumes:
+  node-modules:
   postgres-data:
