@@ -16,6 +16,7 @@ export default defineNitroPlugin((nitro) => {
 
     const status = getResponseStatus(event)
     const attributes: LogAttributes = {
+      ...timing.attributes,
       route: timing.route,
       status,
       request_received_at: timing.receivedAt,

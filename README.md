@@ -17,6 +17,8 @@ make up
 
 `make db-seed` aplica o esquema e insere ou atualiza os mesmos 1.000 perfis a cada execução. Use `make logs` para acompanhar os logs do app e `make down` para parar os contêineres.
 
+O código é montado diretamente no contêiner durante o desenvolvimento. Se alterar o `package.json` ou o `yarn.lock`, rode `make init` e depois `make up`. O app reutiliza o volume de `node_modules` e sincroniza seu conteúdo com a imagem quando a camada de dependências muda.
+
 Sem Make, execute na raiz do repositório:
 
 ```sh
@@ -93,7 +95,7 @@ O `pre-commit` executa `yarn lint`, `yarn typecheck` e `yarn test --run`. Se alg
 
 ## Logs
 
-O PostHog registra ações no navegador, exceções, status da API e tempos no navegador, no Nitro e no PostgreSQL. Os eventos estruturados omitem o texto das buscas e as credenciais. Para ativar a telemetria, preencha `NUXT_PUBLIC_POSTHOG_KEY` e `NUXT_PUBLIC_POSTHOG_HOST`. Na Vercel, os logs recebem o valor de `VERCEL_ENV` quando disponível.
+O PostHog registra ações no navegador, exceções, status da API e tempos no navegador, no Nitro e no PostgreSQL. O evento `catalog.api.response` inclui a query validada em JSON ou o ID do perfil, inclusive quando uma consulta falha. No sucesso da listagem, registra a quantidade de itens da página e uma amostra com o primeiro item, em JSON. No sucesso do perfil, registra o ID retornado. Para ativar a telemetria, preencha `NUXT_PUBLIC_POSTHOG_KEY` e `NUXT_PUBLIC_POSTHOG_HOST`. Na Vercel, os logs recebem o valor de `VERCEL_ENV` quando disponível.
 
 ## Uso de IA
 

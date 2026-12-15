@@ -41,5 +41,5 @@ Use the Tailwind spacing scale and start with the mobile layout. Let the parent 
 ## Accessibility and review
 
 - Give form controls visible labels connected through `for` and `id`. Use a link for navigation and a button for actions, and retain visible keyboard focus.
-- Use semantic headings and landmarks. Hide decorative icons and avatars from assistive technology when adjacent text provides the same information.
+- Use semantic headings and landmarks. Follow the [accessibility guidelines](wcag-guidelines.md) for image alternatives, decorative icons, and avatar fallbacks.
 - Check affected screens on mobile, tablet, and desktop. Verify readability at 320 px, keyboard interaction, and the accessible names of controls. Use the repository's [development and validation commands](../README.md#local-development-with-docker) for implementation changes.
