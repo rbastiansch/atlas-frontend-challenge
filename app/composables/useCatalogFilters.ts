@@ -1,7 +1,6 @@
 import { computed, onScopeDispose, ref, watch } from 'vue'
 import { onBeforeRouteLeave } from 'vue-router'
 import type { LocationQuery } from 'vue-router'
-import { getCatalogQuery } from '~/utils/catalog-query'
 import { Catalog } from '#shared/logger'
 import { getCatalogLogger } from '~/utils/catalog-logger'
 import type { CatalogQuery } from '~/types/catalog'
@@ -9,15 +8,12 @@ import { isValidCatalogPriceRange, parseCatalogPrice } from '#shared/catalog-pri
 import { catalogSortValues } from '#shared/catalog-sort'
 import type { CatalogSort } from '#shared/types/employee'
 
-function normalizeRouteState(query: LocationQuery) {
-  const parsed = getCatalogQuery(query)
-  const sort = catalogSortValues.find(value => value === parsed.sort) ?? ''
-
+function normalizeRouteState({ q, sort, minPrice, maxPrice }: LocationQuery) {
   return {
-    q: parsed.q ?? '',
-    sort,
-    minPrice: parseCatalogPrice(parsed.minPrice),
-    maxPrice: parseCatalogPrice(parsed.maxPrice),
+    q: typeof q === 'string' && q.trim() ? q : '',
+    sort: catalogSortValues.find(value => value === sort) ?? '',
+    minPrice: parseCatalogPrice(typeof minPrice === 'string' ? minPrice : undefined),
+    maxPrice: parseCatalogPrice(typeof maxPrice === 'string' ? maxPrice : undefined),
   }
 }
 

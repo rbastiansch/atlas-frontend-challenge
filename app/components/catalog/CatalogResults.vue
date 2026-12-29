@@ -18,7 +18,7 @@
       role="alert"
     >
       <p>Não foi possível carregar os profissionais.</p>
-      <CommonButton data-test-id="catalog-retry-search" class="mt-3" @click="retryFirstPage">
+      <CommonButton data-test-id="catalog-retry-search" class="mt-3" @click="emit('retryFirstPage')">
         Tentar novamente
       </CommonButton>
     </div>
@@ -69,7 +69,7 @@
     </p>
     <div v-if="paginationError" class="mt-5 text-center" role="alert">
       <p>Não foi possível carregar mais profissionais.</p>
-      <CommonButton data-test-id="catalog-retry-pagination" class="mt-2" @click="retryNextPage">
+      <CommonButton data-test-id="catalog-retry-pagination" class="mt-2" @click="emit('retryNextPage')">
         Tentar novamente
       </CommonButton>
     </div>
@@ -89,12 +89,19 @@ const props = defineProps<{
   firstPageError: boolean
   paginationError: boolean
   detailQuery: CatalogQuery
-  setSentinel: (element: CatalogSentinelTarget) => void
-  retryFirstPage: () => void
-  retryNextPage: () => void
 }>()
 
-const showEmptyState = computed(() => !props.isLoading && !props.firstPageError && props.employees.length === 0)
+const emit = defineEmits<{
+  retryFirstPage: []
+  retryNextPage: []
+  sentinelChange: [element: CatalogSentinelTarget]
+}>()
+
+const showEmptyState = computed(() => !props.isLoading && !props.firstPageError && props.total === 0)
 const showSkeletons = computed(() => (props.isLoading && props.employees.length === 0) || props.isLoadingNext)
 const skeletonCount = 12
+
+function setSentinel(element: CatalogSentinelTarget) {
+  emit('sentinelChange', element)
+}
 </script>

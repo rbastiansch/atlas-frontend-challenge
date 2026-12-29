@@ -3,6 +3,9 @@ const imageHost = 'objectstorage.sa-saopaulo-1.oraclecloud.com'
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   modules: ['@nuxt/image', '@nuxt/ui', '@nuxt/eslint'],
+  nitro: {
+    compressPublicAssets: { gzip: true, brotli: true },
+  },
   runtimeConfig: {
     public: {
       posthogKey: '',

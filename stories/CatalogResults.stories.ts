@@ -15,9 +15,9 @@ const meta = {
     firstPageError: false,
     paginationError: false,
     detailQuery: {},
-    setSentinel: fn(),
-    retryFirstPage: fn(),
-    retryNextPage: fn(),
+    onSentinelChange: fn(),
+    onRetryFirstPage: fn(),
+    onRetryNextPage: fn(),
   },
 } satisfies Meta<typeof CatalogResults>
 

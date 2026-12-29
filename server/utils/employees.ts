@@ -30,6 +30,9 @@ function searchCondition(query: string) {
 function employeeOrder(sort: string) {
   const idOrder = sql`${employees.id} COLLATE "C" ASC`
 
+  if (sort === 'name-asc') {
+    return [sql`unaccent(lower(${employees.name})) COLLATE "C" ASC`, idOrder] as const
+  }
   if (sort === 'price-asc') return [asc(employees.price), idOrder] as const
   if (sort === 'price-desc') return [desc(employees.price), idOrder] as const
 

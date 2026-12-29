@@ -20,42 +20,20 @@
       />
     </div>
     <div class="grid grid-cols-2 gap-3">
-      <div class="grid min-w-0 gap-1.5">
-        <label class="text-sm font-medium text-ink" for="catalog-min-price">
-          Preço mínimo
-        </label>
-        <CommonInputNumber
-          id="catalog-min-price"
-          v-model.optional="minPrice"
-          :min="0"
-          :increment="false"
-          :decrement="false"
-          :format-options="priceFormat"
-          :aria-invalid="!isPriceRangeValid"
-          :aria-describedby="isPriceRangeValid ? undefined : 'catalog-price-error'"
-          class="w-full"
-          :ui="{ base: 'min-h-11 rounded-lg bg-white px-3 text-base text-ink shadow-sm' }"
-          placeholder="Sem mínimo"
-        />
-      </div>
-      <div class="grid min-w-0 gap-1.5">
-        <label class="text-sm font-medium text-ink" for="catalog-max-price">
-          Preço máximo
-        </label>
-        <CommonInputNumber
-          id="catalog-max-price"
-          v-model.optional="maxPrice"
-          :min="0"
-          :increment="false"
-          :decrement="false"
-          :format-options="priceFormat"
-          :aria-invalid="!isPriceRangeValid"
-          :aria-describedby="isPriceRangeValid ? undefined : 'catalog-price-error'"
-          class="w-full"
-          :ui="{ base: 'min-h-11 rounded-lg bg-white px-3 text-base text-ink shadow-sm' }"
-          placeholder="Sem máximo"
-        />
-      </div>
+      <CatalogPriceField
+        id="catalog-min-price"
+        v-model="minPrice"
+        label="Preço mínimo"
+        placeholder="Sem mínimo"
+        :error-id="priceErrorId"
+      />
+      <CatalogPriceField
+        id="catalog-max-price"
+        v-model="maxPrice"
+        label="Preço máximo"
+        placeholder="Sem máximo"
+        :error-id="priceErrorId"
+      />
     </div>
     <div class="grid gap-1.5">
       <label class="text-sm font-medium text-ink" for="catalog-sort">
@@ -67,10 +45,10 @@
         class="min-h-11 w-full rounded-lg bg-white ps-3 text-base text-ink shadow-sm"
         :ui="{ trailing: 'pe-3', trailingIcon: 'text-ink', placeholder: 'text-ink' }"
         :items="sortOptions"
-        placeholder="Ordenar por preço"
+        placeholder="Escolher ordenação"
       />
     </div>
-    <p v-if="!isPriceRangeValid" id="catalog-price-error" class="text-sm text-error sm:col-span-3" role="alert">
+    <p v-if="priceErrorId" :id="priceErrorId" class="text-sm text-error sm:col-span-3" role="alert">
       O preço mínimo deve ser menor ou igual ao máximo.
     </p>
   </form>
@@ -90,20 +68,17 @@
 <script setup lang="ts">
 import type { CatalogSort } from '#shared/types/employee'
 
-defineProps<{ isActive: boolean; isPriceRangeValid: boolean }>()
+const props = defineProps<{ isActive: boolean; isPriceRangeValid: boolean }>()
 
 const search = defineModel<string>('search', { required: true })
 const sort = defineModel<CatalogSort>('sort', { required: true })
 const minPrice = defineModel<number>('minPrice')
 const maxPrice = defineModel<number>('maxPrice')
-const priceFormat: Intl.NumberFormatOptions = {
-  style: 'currency',
-  currency: 'BRL',
-  minimumFractionDigits: 0,
-}
+const priceErrorId = computed(() => props.isPriceRangeValid ? undefined : 'catalog-price-error')
 const emit = defineEmits<{ clear: [] }>()
 
 const sortOptions = [
+  { value: 'name-asc', label: 'Nome (A–Z)' },
   { value: 'price-asc', label: 'Menor preço' },
   { value: 'price-desc', label: 'Maior preço' },
 ]

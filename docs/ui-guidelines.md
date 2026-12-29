@@ -18,7 +18,7 @@ Nuxt UI is the component library for HireLocal. Start with its official `llms.tx
   ```
 
 - When a wrapper adds behavior, consume its own props and forward the remaining attributes and listeners to the Nuxt UI component. Preserve the relevant slots and their slot props. [`Price.vue`](../app/components/common/Price.vue) adds BRL formatting and the per-visit label around `UBadge`.
-- Keep page layout in the page and feature components in their feature folder. Catalog filters own the controls and labels. Catalog results own the count, grid, loading, empty and retry states. The employee card owns the avatar, name, profession, price and profile link. [Catalog page](../app/pages/index.vue) · [Catalog results](../app/components/catalog/CatalogResults.vue) · [Employee card](../app/components/catalog/CatalogEmployeeCard.vue)
+- Keep page layout in the page and feature components in their feature folder. Catalog filters own the controls and labels. Catalog results own the count, grid, loading, empty and retry states. The shared employee card owns the avatar, name, profession and price. The catalog supplies the profile link through the card’s action slot. [Catalog page](../app/pages/index.vue) · [Catalog results](../app/components/catalog/CatalogResults.vue) · [Employee card](../app/components/employee/EmployeeCard.vue)
 
 ## Theme
 
@@ -41,5 +41,5 @@ Use the Tailwind spacing scale and start with the mobile layout. Let the parent 
 ## Accessibility and review
 
 - Give form controls visible labels connected through `for` and `id`. Use a link for navigation and a button for actions, and retain visible keyboard focus.
-- Use semantic headings and landmarks. Hide decorative icons and avatars from assistive technology when adjacent text provides the same information.
+- Use semantic headings and landmarks. Follow the [accessibility guidelines](wcag-guidelines.md) for image alternatives, decorative icons, and avatar fallbacks.
 - Check affected screens on mobile, tablet, and desktop. Verify readability at 320 px, keyboard interaction, and the accessible names of controls. Use the repository's [development and validation commands](../README.md#local-development-with-docker) for implementation changes.

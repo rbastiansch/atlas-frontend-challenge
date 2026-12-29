@@ -33,6 +33,17 @@ it('announces first-page loading without exposing placeholders as employees', as
   expect(within(results).getByRole('status').textContent).toContain('Carregando profissionais')
 })
 
+it('emits the sentinel element to the observer owner', async () => {
+  const sentinelChange = vi.fn()
+  const rendered = await renderStory(Default, { onSentinelChange: sentinelChange })
+
+  expect(sentinelChange).toHaveBeenCalled()
+  expect(sentinelChange.mock.calls[0]?.[0]).toBeInstanceOf(HTMLElement)
+
+  rendered.unmount()
+  expect(sentinelChange).toHaveBeenLastCalledWith(null)
+})
+
 it('keeps employee cards available while the next page is pending', async () => {
   await renderStory(LoadingNext)
 
@@ -45,7 +56,7 @@ it('keeps employee cards available while the next page is pending', async () => 
 
 it('retries the first page when there are no results to keep', async () => {
   const retryFirstPage = vi.fn()
-  await renderStory(FirstPageError, { retryFirstPage })
+  await renderStory(FirstPageError, { onRetryFirstPage: retryFirstPage })
 
   const alert = screen.getByRole('alert')
   expect(alert.textContent).toContain('Não foi possível carregar os profissionais.')
@@ -56,7 +67,7 @@ it('retries the first page when there are no results to keep', async () => {
 
 it('retries pagination and preserves previously loaded profiles', async () => {
   const retryNextPage = vi.fn()
-  await renderStory(PaginationError, { retryNextPage })
+  await renderStory(PaginationError, { onRetryNextPage: retryNextPage })
 
   const alert = screen.getByRole('alert')
   expect(alert.textContent).toContain('Não foi possível carregar mais profissionais.')
