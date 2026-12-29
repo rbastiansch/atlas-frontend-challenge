@@ -31,11 +31,28 @@ function employeeIds(items: Employee[]) {
   return items.map(employee => employee.id)
 }
 
+function canonicalHref(html: string) {
+  const tag = html.match(/<link\b[^>]*\brel="canonical"[^>]*>/)?.[0]
+  return tag?.match(/\bhref="([^"]+)"/)?.[1]
+}
+
 function sortedIds(direction: 'asc' | 'desc') {
   return [...employees]
     .sort((a, b) => {
       const priceOrder = direction === 'asc' ? a.price - b.price : b.price - a.price
       return priceOrder || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
+    })
+    .map(employee => employee.id)
+}
+
+function nameSortedIds() {
+  return [...employees]
+    .sort((a, b) => {
+      const normalize = (value: string) => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
+      const normalizedA = normalize(a.name)
+      const normalizedB = normalize(b.name)
+      const nameOrder = normalizedA < normalizedB ? -1 : normalizedA > normalizedB ? 1 : 0
+      return nameOrder || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
     })
     .map(employee => employee.id)
 }
@@ -66,6 +83,32 @@ describe('employees HTTP API', async () => {
     expect(secondPage.nextOffset).toBe(24)
     expect(employeeIds(secondPage.items)).toEqual(employees.slice(12, 24).map(employee => employee.id))
     expect(employeeIds(firstPage.items).some(id => employeeIds(secondPage.items).includes(id))).toBe(false)
+  })
+
+  it('renders the default first page and profile links in direct-request HTML', async () => {
+    const response = await fetch(url('/'))
+    const html = await response.text()
+    const profileIds = [...html.matchAll(/href="\/employee\/([^"?#]+)[^"]*"/g)].map(match => match[1])
+
+    expect(response.status).toBe(200)
+    expect(profileIds).toEqual(employees.slice(0, 12).map(employee => employee.id))
+    expect(canonicalHref(html)).toBe(new URL(url('/')).origin + '/')
+    for (const employee of employees.slice(0, 12)) {
+      expect(html).toContain(employee.name)
+      expect(html).toContain(employee.profession)
+    }
+    expect(html).toContain('__NUXT_DATA__')
+  })
+
+  it('renders a directly requested search result instead of the default catalog', async () => {
+    const response = await fetch(url('/?q=Adriana%20Almeida'))
+    const html = await response.text()
+
+    expect(response.status).toBe(200)
+    expect(html).toContain('Adriana Almeida')
+    expect(html).toMatch(/href="\/employee\/1(?:\?|"|#)/)
+    expect(html).not.toMatch(/href="\/employee\/2(?:\?|"|#)/)
+    expect(canonicalHref(html)).toBe(new URL(url('/')).origin + '/')
   })
 
   it('searches names and professions without case or accent sensitivity', async () => {
@@ -101,6 +144,18 @@ describe('employees HTTP API', async () => {
 
     expect(response.status).toBe(200)
     expect(employeeIds(body.items)).toEqual(sortedIds(direction).slice(0, 12))
+  })
+
+  it('orders names without case or accent sensitivity before paginating', async () => {
+    const first = await getEmployeePage('/api/employees?sort=name-asc')
+    const second = await getEmployeePage('/api/employees?sort=name-asc&offset=12')
+    const expectedIds = nameSortedIds()
+
+    expect(first.response.status).toBe(200)
+    expect(second.response.status).toBe(200)
+    expect(employeeIds(first.body.items)).toEqual(expectedIds.slice(0, 12))
+    expect(employeeIds(second.body.items)).toEqual(expectedIds.slice(12, 24))
+    expect(employeeIds(first.body.items).some(id => employeeIds(second.body.items).includes(id))).toBe(false)
   })
 
   it('combines inclusive price bounds with search', async () => {

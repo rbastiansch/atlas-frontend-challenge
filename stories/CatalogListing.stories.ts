@@ -1,13 +1,12 @@
 import { createError } from 'h3'
 import type { Meta, StoryObj } from '@storybook-vue/nuxt'
-import CatalogListing from '~/components/catalog/CatalogListing.vue'
+import CatalogPage from '~/pages/index.vue'
 import { catalogEmployees } from './fixtures'
 
 const meta = {
-  title: 'Catálogo/Listagem',
-  component: CatalogListing,
+  title: 'Catálogo/Página',
+  component: CatalogPage,
   tags: ['autodocs'],
-  args: { search: '', sort: '', detailQuery: {} },
   parameters: {
     nuxt: {
       endpoints: {
@@ -19,7 +18,7 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof CatalogListing>
+} satisfies Meta<typeof CatalogPage>
 
 export default meta
 type Story = StoryObj<typeof meta>

@@ -1,8 +1,8 @@
 import { createError, defineEventHandler, getQuery } from 'h3'
 import { employeePageSchema } from '#shared/schemas/employee'
 import { employeeListQuerySchema } from '#shared/schemas/employee-query'
-import { getEmployeesPage } from '#project/server/utils/employees'
-import { measureCatalogDatabase, recordCatalogAttributes } from '#project/server/utils/catalog-request-timing'
+import { getCatalogEmployeesPage } from '#project/server/utils/cached-employees'
+import { recordCatalogAttributes } from '#project/server/utils/catalog-request-timing'
 
 export default defineEventHandler(async (event) => {
   const query = employeeListQuerySchema.safeParse(getQuery(event))
@@ -14,7 +14,7 @@ export default defineEventHandler(async (event) => {
   const { q, sort, offset, minPrice, maxPrice } = query.data
   recordCatalogAttributes(event, { query: JSON.stringify(query.data) })
 
-  const page = await measureCatalogDatabase(event, () => getEmployeesPage(q, sort, offset, minPrice, maxPrice))
+  const page = await getCatalogEmployeesPage(event, q, sort, offset, minPrice, maxPrice)
   const response = employeePageSchema.parse(page)
   recordCatalogAttributes(event, {
     response_sample: JSON.stringify(response.items[0] ?? null),

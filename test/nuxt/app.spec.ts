@@ -67,7 +67,10 @@ describe('employee catalog routes', () => {
     try {
       await renderSuspended(App, { route: '/employee/501?q=eletricista&sort=price-desc&minPrice=100&maxPrice=180' })
 
-      expect(screen.getByText('Álvaro Lima Santos')).toBeDefined()
+      const summary = screen.getByRole('article', { name: 'Álvaro Lima Santos' })
+      expect(within(summary).getByText('Eletricista')).toBeDefined()
+      expect(within(summary).getByText(/^R\$\s120 por visita$/)).toBeDefined()
+      expect(within(summary).queryByRole('link')).toBeNull()
       const photo = screen.getByAltText('')
       expect(photo.getAttribute('src')).toContain(profileImage)
       expect(photo.getAttribute('src')).toMatch(/^\/_ipx\//)

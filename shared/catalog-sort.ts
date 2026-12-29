@@ -1,1 +1,1 @@
-export const catalogSortValues = ['', 'price-asc', 'price-desc'] as const
+export const catalogSortValues = ['', 'name-asc', 'price-asc', 'price-desc'] as const

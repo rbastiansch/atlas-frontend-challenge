@@ -15,12 +15,17 @@
           @clear="clear"
         />
 
-        <CatalogListing
-          :search="search"
-          :sort="sort"
-          :min-price="minPrice"
-          :max-price="maxPrice"
+        <CatalogResults
+          :employees="employees"
+          :total="total"
+          :is-loading="isLoading"
+          :is-loading-next="isLoadingNext"
+          :first-page-error="firstPageError"
+          :pagination-error="paginationError"
           :detail-query="detailQuery"
+          @retry-first-page="retryFirstPage"
+          @retry-next-page="retryNextPage"
+          @sentinel-change="setSentinel"
         />
       </div>
     </section>
@@ -32,13 +37,29 @@
 import { useTemplateRef } from 'vue'
 import { usePreferredReducedMotion } from '@vueuse/core'
 import { useCatalogFilters } from '~/composables/useCatalogFilters'
+import { useCatalogEmployees } from '~/composables/useCatalogEmployees'
 
 useSeoMeta({
   title: 'Catálogo de profissionais | HireLocal',
   description: 'Encontre profissionais perto de você. Busque por nome ou profissão, filtre por preço e confira os serviços de cada profissional.',
 })
+const requestUrl = useRequestURL()
+useHead({
+  link: [{ rel: 'canonical', href: `${requestUrl.origin}/` }],
+})
 
 const { search, sort, minPrice, maxPrice, isPriceRangeValid, isActive, detailQuery, clear } = useCatalogFilters()
+const {
+  employees,
+  total,
+  isLoading,
+  isLoadingNext,
+  firstPageError,
+  paginationError,
+  setSentinel,
+  retryFirstPage,
+  retryNextPage,
+} = useCatalogEmployees({ search, sort, minPrice, maxPrice })
 const catalogHeading = useTemplateRef<HTMLHeadingElement>('catalogHeading')
 const preferredMotion = usePreferredReducedMotion()
 

@@ -17,6 +17,16 @@ it('offers an accessible profile link that preserves catalog filters', async () 
   expect(href).toBe('/employee/1?q=eletricista&minPrice=80&maxPrice=200')
 })
 
+it('uses a content-sized mobile layout with a full-width profile action', async () => {
+  await renderStory(Default)
+
+  const card = screen.getByRole('article', { name: 'Adriana Almeida' })
+  const profileLink = screen.getByRole('link', { name: 'Ver perfil de Adriana Almeida' })
+  expect(card.classList.contains('grid-cols-[auto_minmax(0,1fr)]')).toBe(true)
+  expect(card.classList.contains('min-h-[430px]')).toBe(false)
+  expect(profileLink.classList.contains('min-h-11')).toBe(true)
+})
+
 it('falls back to the employee initials when the photo fails', async () => {
   await renderStory(Default)
 

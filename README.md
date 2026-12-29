@@ -1,6 +1,6 @@
 # HireLocal
 
-Catálogo de 1.000 profissionais autônomos fictícios. Consulte perfis, busque por nome ou profissão e filtre ou ordene por preço. Desenvolvido para o [desafio front-end da Atlas](docs/challenge.md).
+Catálogo de 1.000 profissionais autônomos fictícios. Consulte perfis, busque por nome ou profissão, filtre por faixa de preço e ordene por nome ou preço. Desenvolvido para o [desafio front-end da Atlas](docs/challenge.md).
 
 ## Como rodar localmente
 
@@ -48,10 +48,11 @@ Nos dois casos, abra [localhost:3000](http://localhost:3000).
 
 1. **Framework.** Escolhi Vue 3, Nuxt 4 e TypeScript para reunir componentes, rotas, renderização e uma API Nitro no mesmo projeto.
 2. **Dados e busca.** PostgreSQL e Drizzle executam busca que ignora acentos, filtro por preço, ordenação e paginação no banco. A API retorna até 12 perfis por vez. A busca, os filtros e a ordenação ficam na URL.
-3. **Usabilidade e desempenho.** Priorizei exibir o cabeçalho e os filtros sem esperar pela API. Doze skeletons antecipam o formato dos cards no primeiro carregamento e durante a paginação. A busca por texto usa debounce. O Nuxt Image otimiza as fotos do OCI e usa lazy loading nas imagens depois do primeiro card, reduzindo o volume inicial de imagens.
-4. **SEO.** A estrutura da página, os metadados e os perfis são renderizados no servidor. Os cards do catálogo chegam após a hidratação, então sua indexação depende de o buscador executar JavaScript.
-5. **Deploy.** Configurei o deploy na Vercel com PostgreSQL no Neon. A aplicação usa uma `DATABASE_URL` privada com pool de conexões. Os comandos de esquema e seed usam a conexão direta com o Neon.
-6. **Componentes.** Escolhi [Nuxt UI](https://ui.nuxt.com/docs/getting-started) pelo suporte à acessibilidade dos componentes baseados em Reka UI, incluindo navegação por teclado e gerenciamento de foco.
+3. **Usabilidade e desempenho.** A navegação interna mantém cabeçalho e filtros disponíveis enquanto busca resultados. Doze skeletons representam os cards quando a lista ainda carrega ou quando uma nova página é solicitada. A busca por texto usa debounce e cancela consultas substituídas. O Nuxt Image usa lazy loading nas fotos depois do primeiro card.
+4. **SEO e primeira página.** O HTML inicial inclui até 12 cards e seus links. A hidratação reaproveita esses dados e a paginação continua no cliente. A primeira página pública sem filtros usa o cache padrão do Nitro, com revalidação após 60 segundos. O armazenamento compartilhado entre instâncias depende da implantação. No acesso direto, a consulta inicial tem um limite de 800 ms. Se a consulta falhar ou ultrapassar esse limite, o cabeçalho, os filtros e a opção de tentar novamente são renderizados.
+5. **Compressão de arquivos estáticos.** O Nitro gera versões Brotli e gzip no build. O CSS principal é servido como arquivo separado, com cerca de **23 kB em Brotli**, ante **213 kB sem compressão**. A primeira página continua no HTML renderizado pelo servidor.
+6. **Deploy.** Configurei o deploy na Vercel com PostgreSQL no Neon. A aplicação usa uma `DATABASE_URL` privada com pool de conexões. Os comandos de esquema e seed usam a conexão direta com o Neon.
+7. **Componentes.** Escolhi [Nuxt UI](https://ui.nuxt.com/docs/getting-started) pelo suporte à acessibilidade dos componentes baseados em Reka UI, incluindo navegação por teclado e gerenciamento de foco.
 
 ## Acessibilidade e documentação de componentes
 
@@ -99,4 +100,9 @@ O PostHog registra ações no navegador, exceções, status da API e tempos no n
 
 ## Uso de IA
 
-Escrevi prompts para orientar o Codex na geração da interface inicial a partir de referências visuais e usei a IA para discutir decisões de arquitetura e como implementá-las. Configurei as validações de TypeScript e ESLint e consultei a documentação oficial de Nuxt, Vue, Nuxt UI e das demais ferramentas ao longo da implementação.
+Usei o Codex ao longo do projeto, da criação da interface à revisão do código. O trabalho seguiu estas etapas.
+
+1. **Criação da interface.** Escrevi prompts com referências visuais para gerar a UI inicial. Usei o resultado como ponto de partida para iterar sobre layout, responsividade e acessibilidade.
+2. **Planejamento com specs.** Antes de implementar, descrevi o problema, o escopo e os critérios de aceite em especificações que orientaram o código e a validação. [Specs do projeto](docs/specs/)
+3. **Implementação com TDD e subagentes.** O Codex orquestrou subagentes Luna, cada um responsável por uma spec. O ciclo começou com testes que expressavam o comportamento esperado, seguiu com a implementação para fazê-los passar e, com os testes passando, avançou para a refatoração e uma nova execução das verificações.
+4. **Revisão independente por IA.** Após a implementação, um agente Sol que não participou do desenvolvimento comparou as alterações com as specs. Os pontos levantados orientaram as correções, a reexecução dos testes e a conferência final.

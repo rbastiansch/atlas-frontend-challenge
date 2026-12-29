@@ -32,6 +32,16 @@ it('selects a price order by keyboard', async () => {
   await waitFor(() => expect(sort.textContent).toContain('Maior preço'))
 })
 
+it('selects the name order by keyboard', async () => {
+  await renderStory(Default)
+
+  const sort = screen.getByRole('combobox', { name: 'Ordenar por' })
+  await fireEvent.keyDown(sort, { key: 'ArrowDown' })
+  const option = await screen.findByRole('option', { name: 'Nome (A–Z)' })
+  await fireEvent.keyDown(option, { key: 'Enter' })
+  await waitFor(() => expect(sort.textContent).toContain('Nome (A–Z)'))
+})
+
 it('clears the preselected search, sort, and prices together', async () => {
   await renderStory(Active)
 
@@ -43,7 +53,7 @@ it('clears the preselected search, sort, and prices together', async () => {
   expect(search.value).toBe('')
   expect(min.value).toBe('')
   expect(max.value).toBe('')
-  expect(screen.getByRole('combobox', { name: 'Ordenar por' }).textContent).toContain('Ordenar por preço')
+  expect(screen.getByRole('combobox', { name: 'Ordenar por' }).textContent).toContain('Escolher ordenação')
 })
 
 it('associates the price range error with both fields and clears it when corrected', async () => {
