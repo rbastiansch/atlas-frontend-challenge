@@ -111,6 +111,16 @@ describe('employees HTTP API', async () => {
     expect(canonicalHref(html)).toBe(new URL(url('/')).origin + '/')
   })
 
+  it('renders the invalid price range alert without suggesting the search found no profiles', async () => {
+    const response = await fetch(url('/?minPrice=250&maxPrice=200'))
+    const html = await response.text()
+
+    expect(response.status).toBe(200)
+    expect(html).toContain('O preço mínimo deve ser menor ou igual ao máximo.')
+    expect(html).not.toContain('Nenhum profissional encontrado')
+    expect(html).not.toMatch(/>\s*0 profissionais encontrados\s*</)
+  })
+
   it('searches names and professions without case or accent sensitivity', async () => {
     const nameResult = await getEmployeePage('/api/employees?q=aLvArO')
     const professionResult = await getEmployeePage('/api/employees?q=ELETRIC%C3%8DSTA')

@@ -17,7 +17,7 @@
 
         <CatalogResults
           :employees="employees"
-          :total="total"
+          :total="isPriceRangeValid ? total : null"
           :is-loading="isLoading"
           :is-loading-next="isLoadingNext"
           :first-page-error="firstPageError"

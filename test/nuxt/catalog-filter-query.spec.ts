@@ -54,6 +54,8 @@ it('keeps an invalid range from a direct URL editable without executing a catalo
     await renderSuspended(App, { route: '/?minPrice=250&maxPrice=200' })
     const form = screen.getByRole('search', { name: 'Buscar profissionais' })
     expect(await within(form).findByRole('alert')).toBeDefined()
+    expect(screen.queryByText('Nenhum profissional encontrado')).toBeNull()
+    expect(screen.queryByText('0 profissionais encontrados')).toBeNull()
     expect(requests).toHaveLength(0)
 
     const minPrice = within(form).getByRole('spinbutton', { name: 'Preço mínimo' })
